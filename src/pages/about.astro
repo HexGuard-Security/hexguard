@@ -1,6 +1,6 @@
 ---
 import { COMPANY } from '../data/site';
-import { TEAM, initials } from '../data/team';
+import { PROFILES, TEAM, initials } from '../data/team';
 import Base from '../layouts/Base.astro';
 ---
 <Base title="About" description="HexGuard Security makes hardware security learnable by anyone with a browser, and builds the open tools that go with it. Meet the team behind HWDOJO.">
@@ -27,8 +27,9 @@ import Base from '../layouts/Base.astro';
       {TEAM.map((name) => (
         <li>
           <span class="mono hg-display" aria-hidden="true">{initials(name)}</span>
-          <span class="name">{name}</span>
-          <span class="role">Team member</span>
+          {PROFILES[name]
+            ? <a class="name profile" href={`/team/${PROFILES[name]}/`}>{name}<span class="arrow" aria-hidden="true"> →</span></a>
+            : <span class="name">{name}</span>}
         </li>
       ))}
     </ul>
@@ -65,7 +66,9 @@ import Base from '../layouts/Base.astro';
     font-size: 1.5rem; color: var(--hg-signal); border: 1px solid var(--hg-stone-dark);
   }
   .name { font-weight: 500; }
-  .role { font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hg-stone-light); }
+  .profile { text-decoration: none; }
+  .profile .arrow { color: var(--hg-signal); }
+  .profile:hover { color: var(--hg-signal); }
   .facts { margin: 0; border-top: 1px solid var(--hg-stone-dark); max-width: 52rem; }
   .facts div { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
   .facts dt { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hg-stone-light); padding-top: 0.15rem; }

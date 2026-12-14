@@ -15,3 +15,8 @@ export function initials(name: string): string {
   const last = words.length > 1 ? words[words.length - 1][0] : '';
   return (first + last).toUpperCase();
 }
+
+// Team members with their own page under /team/<slug>/.
+export const PROFILES: Record<string, string> = {
+  "Adlin Seedon D'Souza": 'adlin-seedon-dsouza',
+};

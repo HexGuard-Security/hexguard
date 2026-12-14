@@ -6,7 +6,7 @@ const TEAM = ["Adlin Seedon D'Souza", "Franveen Deepak D'Souza", 'Madhu M Jadhav
 const CIN = 'U62011KA2025OPC196911';
 const decode = (html) => html.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&amp;/g, '&');
 
-test('about lists all seven team members, in order, each as Team member', () => {
+test('about lists all seven team members, in order, with no Team member label', () => {
   const html = decode(readPage('/about/'));
   let last = -1;
   for (const name of TEAM) {
@@ -14,7 +14,7 @@ test('about lists all seven team members, in order, each as Team member', () => 
     assert.ok(at > last, `${name} missing or out of order`);
     last = at;
   }
-  assert.equal(html.match(/>Team member</g)?.length, TEAM.length);
+  assert.doesNotMatch(html, /Team member/);
 });
 
 test('about shows no individual roles', () => {
@@ -65,4 +65,23 @@ test('every page has a unique title, one h1 and its own canonical URL', () => {
     assert.equal(html.match(/<h1[\s>]/g)?.length, 1, `${route} h1 count`);
     assert.ok(html.includes(`<link rel="canonical" href="https://hexguard.net${route}"`), `${route} canonical`);
   }
+});
+
+const ADLIN = '/team/adlin-seedon-dsouza/';
+
+test("about links Adlin's card to their profile page", () => {
+  const html = decode(readPage('/about/'));
+  assert.match(html, new RegExp(`<a[^>]*href="${ADLIN}"[^>]*>[\\s\\S]*?Adlin Seedon D'Souza`));
+});
+
+test('Adlin profile page has the name, talks, projects and public profiles', () => {
+  const html = decode(readPage(ADLIN));
+  assert.match(html, /<h1[^>]*>[^<]*Adlin Seedon D'Souza/i);
+  for (const s of ['DEF CON', 'Black Hat', 'SecTor', 'Farsight', 'SHURIKEN', 'Hardware Hacking Starter Pack', 'HW101']) {
+    assert.ok(html.includes(s), `missing ${s}`);
+  }
+  for (const href of ['https://github.com/seedon198', 'https://www.linkedin.com/in/seedon/', 'https://x.com/SeedonD']) {
+    assert.ok(html.includes(`href="${href}"`), `missing link ${href}`);
+  }
+  assert.ok(html.includes('href="/about/"'), 'links back to About');
 });

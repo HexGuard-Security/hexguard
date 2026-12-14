@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const DIST = fileURLToPath(new URL('../dist', import.meta.url));
-export const ROUTES = ['/', '/research/', '/about/', '/contact/', '/privacy/', '/terms/'];
+export const ROUTES = ['/', '/research/', '/about/', '/contact/', '/privacy/', '/terms/', '/team/adlin-seedon-dsouza/'];
 
 export function readPage(route) {
   const file = route === '/404' ? join(DIST, '404.html') : join(DIST, route, 'index.html');
