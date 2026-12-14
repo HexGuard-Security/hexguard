@@ -1,0 +1,28 @@
+---
+import ToolCard from '../components/ToolCard.astro';
+import { TOOLS } from '../data/arsenal';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Research" description="HexGuard designs open hardware for learning and research: SHURIKEN Mk.I, a fault-injection glitcher, the Dojo Probe and practice target boards, published in HWDOJO's Arsenal.">
+  <section class="intro wrap">
+    <p class="hg-label">01 — Research</p>
+    <h1 class="hg-display">Tools we design and build ourselves</h1>
+    <p class="lede">Our research is open hardware for learning and breaking things properly. Each tool is built for the bench you learn on at HWDOJO, and each one is open about how it works, down to the pin map.</p>
+  </section>
+
+  <section class="section wrap" aria-labelledby="arsenal-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="arsenal-heading">The Arsenal</h2>
+      <p class="hg-label">{TOOLS.length} projects</p>
+    </div>
+    <div class="tools">
+      {TOOLS.map((tool, index) => <ToolCard tool={tool} index={index} />)}
+    </div>
+    <p class="all"><a class="text-link" href="https://hwdojo.com/arsenal" target="_blank" rel="noopener">All tools on hwdojo.com/arsenal →</a></p>
+  </section>
+</Base>
+
+<style>
+  .tools { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .all { margin: 2.5rem 0 0; }
+</style>

@@ -1,0 +1,51 @@
+---
+import type { Tool } from '../data/arsenal';
+
+interface Props {
+  tool: Tool;
+  index: number;
+}
+
+const { tool, index } = Astro.props;
+const number = String(index + 1).padStart(2, '0');
+---
+<article class="tool">
+  <header>
+    <p class="hg-label num">{number} —</p>
+    <p class="status" data-status={tool.status}>{tool.status}{tool.progress && <span> · {tool.progress}</span>}</p>
+  </header>
+  <h3 class="hg-display">{tool.name}</h3>
+  <p class="tagline">{tool.tagline}</p>
+  <ul class="facts">
+    {tool.facts.slice(0, 3).map((fact) => <li>{fact}</li>)}
+  </ul>
+  <a class="more" href={tool.href} target="_blank" rel="noopener">Details on hwdojo.com <span aria-hidden="true">↗</span><span class="visually-hidden"> ({tool.name})</span></a>
+</article>
+
+<style>
+  .tool {
+    display: flex; flex-direction: column; gap: 0.9rem;
+    padding: 1.75rem; border: 1px solid var(--hg-stone-dark); background: var(--hg-ink);
+    transition: border-color 120ms;
+  }
+  .tool:hover { border-color: var(--hg-stone-light); }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .num { margin: 0; color: var(--hg-stone-light); font-size: 0.75rem; }
+  .status {
+    margin: 0; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase;
+    padding: 0.3rem 0.55rem; border: 1px solid var(--hg-stone-dark); color: var(--hg-stone-light);
+  }
+  .status[data-status='In development'] { border-color: var(--hg-signal); color: var(--hg-signal); }
+  h3 { margin: 0.5rem 0 0; font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1; }
+  .tagline { margin: 0; color: var(--hg-bone); }
+  .facts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
+  .facts li {
+    padding: 0.55rem 0; border-bottom: 1px solid var(--hg-stone-dark);
+    font-size: 0.8125rem; color: var(--hg-stone-light);
+  }
+  .more {
+    margin-top: auto; padding-top: 0.5rem; font-size: 0.8125rem; font-weight: 500;
+    letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; color: var(--hg-bone);
+  }
+  .more:hover { color: var(--hg-signal); }
+</style>
