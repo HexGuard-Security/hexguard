@@ -1,5 +1,5 @@
 ---
-import mark from '../assets/brand/hexguard-mark-signal.svg';
+import GlitchMark from '../components/GlitchMark.astro';
 import HwdojoBlock from '../components/HwdojoBlock.astro';
 import { TOOLS } from '../data/arsenal';
 import { HWDOJO_URL } from '../data/site';
@@ -19,10 +19,7 @@ const featured = TOOLS.find((t) => t.featured)!;
           <a class="btn" href="/research/">See our research</a>
         </div>
       </div>
-      <div class="art" aria-hidden="true">
-        <img src={mark.src} width="400" height="350" alt="" />
-        <p class="coord">0x00 · HEXGUARD</p>
-      </div>
+      <GlitchMark />
     </div>
   </section>
 
@@ -70,15 +67,6 @@ const featured = TOOLS.find((t) => t.featured)!;
   .btn:hover { border-color: var(--hg-bone); }
   .btn.primary { background: var(--hg-signal); border-color: var(--hg-signal); color: var(--hg-ink); }
   .btn.primary:hover { background: var(--hg-bone); border-color: var(--hg-bone); }
-  .art { position: relative; justify-self: center; width: min(100%, 22rem); }
-  .art::before {
-    content: ''; position: absolute; inset: -18%;
-    background-image: linear-gradient(var(--hg-stone-dark) 1px, transparent 1px), linear-gradient(90deg, var(--hg-stone-dark) 1px, transparent 1px);
-    background-size: 2.5rem 2.5rem; opacity: 0.35;
-    mask-image: radial-gradient(circle, #000 35%, transparent 70%);
-  }
-  .art img { position: relative; width: 100%; height: auto; }
-  .coord { position: relative; margin: 1.5rem 0 0; text-align: center; font-size: 0.6875rem; letter-spacing: 0.3em; color: var(--hg-stone-light); }
 
   .featured {
     display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2rem 3rem; align-items: start;
@@ -104,8 +92,5 @@ const featured = TOOLS.find((t) => t.featured)!;
 
   @media (max-width: 899px) {
     .hero-grid, .featured, .about-grid { grid-template-columns: 1fr; }
-    .art { width: min(60%, 14rem); justify-self: start; order: -1; }
-    .art::before { display: none; }
-    .coord { text-align: left; }
   }
 </style>

@@ -27,8 +27,18 @@ test('no page offers assessment services or mentions AI tooling', () => {
   }
 });
 
-test('no page contains a script', () => {
-  for (const { name, html } of pages) assert.doesNotMatch(html, /<script/i, name);
+test('only the home page runs a script, loaded from hexguard.net, never inline', () => {
+  for (const { name, html } of pages) {
+    const tags = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+    if (name !== 'index.html') {
+      assert.equal(tags.length, 0, `${name} has a script`);
+      continue;
+    }
+    assert.equal(tags.length, 1, 'home should load exactly one script');
+    const [tag, body] = tags[0];
+    assert.match(tag, /\ssrc="\/_astro\/[^"]+\.js"/, 'home script must be a local file');
+    assert.equal(body.trim(), '', 'home script must not be inline');
+  }
 });
 
 test('every src and link href is same-origin', () => {

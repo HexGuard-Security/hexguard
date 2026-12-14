@@ -50,3 +50,18 @@ test('focus outline on the light about strip is ink, not signal (contrast on bon
   const css = readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
   assert.match(css, /\.about-strip[^{}]*:focus-visible[^{}]*\{[^}]*outline-color:\s*(var\(--hg-ink\)|#121212)/i);
 });
+
+test('hero has the glitch canvas and keeps the logo for visitors without JavaScript', () => {
+  const art = home().match(/<div class="art"[\s\S]*?<\/div>/)?.[0] ?? '';
+  assert.match(art, /<canvas\b[^>]*class="glitch"/);
+  assert.match(art, /<img\b[^>]*hexguard-mark-signal/);
+});
+
+test('the hero script respects reduced motion and pauses when not visible', () => {
+  const src = home().match(/<script\b[^>]*src="([^"]+)"/)?.[1];
+  assert.ok(src, 'no hero script');
+  const js = readFileSync(join(DIST, src), 'utf8');
+  assert.match(js, /prefers-reduced-motion/);
+  assert.match(js, /IntersectionObserver/);
+  assert.match(js, /visibilitychange/);
+});
