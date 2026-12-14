@@ -314,7 +314,7 @@ export function startTeardown(root: HTMLElement, still: boolean) {
       pitchV *= 0.9;
       if (now - lastTouch > 2500) yaw += 0.0016;
     }
-    pitch = Math.min(1.1, Math.max(0.45, pitch));
+    pitch = Math.min(0.85, Math.max(0.42, pitch));
     tiltX += (tiltTarget - tiltX) * 0.06;
     for (const p of pulses) p.t = (p.t + p.v) % 1;
     draw(now);
