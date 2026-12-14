@@ -29,3 +29,57 @@ test('research has exactly one h1', () => {
 test('research title', () => {
   assert.match(page(), /<title>Research \| HexGuard Security<\/title>/);
 });
+
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { DIST } from './helpers.mjs';
+
+const main = () => page().match(/<main[\s\S]*<\/main>/)?.[0] ?? '';
+const imgs = () => [...main().matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+
+test('research shows SHURIKEN renders, the board table and the firmware screens', () => {
+  const html = page();
+  for (const s of ['shuriken-mk1-960.webp', 'shuriken-mk1-front-960.webp', 'shuriken-mk1-back-960.webp', 'shuriken-mk1-layout-960.webp']) assert.ok(html.includes(s), s);
+  for (const chip of ['CC1101', 'SX1262', 'ST25R3916', 'nRF24L01+', 'TSOP75438', 'ST7789V', 'MAX17048']) assert.ok(html.includes(chip), chip);
+  for (const ui of ['home', 'subghz', 'gpio', 'files', 'settings', 'about']) assert.ok(html.includes(`shuriken-ui-${ui}.png`), ui);
+  assert.ok(html.includes('href="https://github.com/seedon198/Shuriken-MKI"'));
+});
+
+test('research shows the SHURIKEN build, 3 of 11 steps done', () => {
+  const html = page();
+  assert.equal(html.match(/data-step=/g)?.length, 11);
+  assert.equal(html.match(/data-step="done"/g)?.length, 3);
+  assert.ok(html.includes('Hand-solder the LoRa module, display and battery'));
+});
+
+test('research lists all eleven practice targets', () => {
+  const html = page();
+  for (const t of ['hwdojo-doorlock', 'hwdojo-router', 'hwdojo-keypad', 'hwdojo-securegate', 'hwdojo-cam', 'hwdojo-door', 'hwdojo-node', 'hwdojo-plug', 'hwdojo-thermostat', 'Glitch target', 'PCB reverse-engineering board']) {
+    assert.ok(html.includes(t), t);
+  }
+});
+
+test('research lists the open-source projects with their repositories', () => {
+  const html = page();
+  for (const r of ['Farsight', 'magnetite', 'Hardware-Hacking-Starter-Pack', 'DroneSec-Resources']) {
+    assert.ok(html.includes(`href="https://github.com/seedon198/${r}"`), r);
+  }
+  assert.ok(html.includes('farsight-graph-960.webp') && html.includes('magnetite.webp'));
+});
+
+test('every research image is local, exists, has alt text and a size', () => {
+  const list = imgs();
+  assert.ok(list.length >= 12, `only ${list.length} images`);
+  for (const tag of list) {
+    const src = tag.match(/\ssrc="([^"]+)"/)?.[1] ?? '';
+    assert.match(src, /^\/(images|_astro)\//, tag);
+    assert.ok(existsSync(join(DIST, src)), `missing ${src}`);
+    assert.match(tag, /\salt="[^"]+"/, `no alt: ${src}`);
+    assert.match(tag, /\swidth="\d+"/, `no width: ${src}`);
+    assert.match(tag, /\sheight="\d+"/, `no height: ${src}`);
+  }
+});
+
+test('research headline is the approved wording', () => {
+  assert.match(page(), /<h1[^>]*>Open tools for hardware security research<\/h1>/);
+});

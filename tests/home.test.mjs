@@ -14,7 +14,7 @@ test('home has exactly one visible h1 with the headline', () => {
   const h1s = home().match(/<h1[^>]*>[\s\S]*?<\/h1>/g) ?? [];
   assert.equal(h1s.length, 1);
   assert.doesNotMatch(h1s[0], /visually-hidden/);
-  assert.match(h1s[0], /physical devices/i);
+  assert.match(h1s[0], /Hardware security, taught and researched in the open/);
 });
 
 test('home shows the HWDOJO endorsed lockup', () => {

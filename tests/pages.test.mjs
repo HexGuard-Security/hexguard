@@ -96,3 +96,7 @@ test('404 is not indexed and claims no canonical address', () => {
   assert.doesNotMatch(html, /og:url/);
   assert.match(html, /<meta name="robots" content="noindex"/);
 });
+
+test('about no longer heads the registered details "Company"', () => {
+  assert.doesNotMatch(readPage('/about/'), /<h2[^>]*>Company<\/h2>/);
+});

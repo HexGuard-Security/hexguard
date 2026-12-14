@@ -1,28 +1,243 @@
 ---
 import ToolCard from '../components/ToolCard.astro';
 import { TOOLS } from '../data/arsenal';
+import { OPEN_SOURCE, SHURIKEN, TARGETS } from '../data/research';
 import Base from '../layouts/Base.astro';
+
+const shuriken = TOOLS.find((t) => t.featured)!;
+const drawingBoard = TOOLS.filter((t) => !t.featured && t.status === 'On the drawing board');
+const targetsTool = TOOLS.find((t) => t.name === 'Practice targets')!;
+const done = SHURIKEN.steps.filter(([, d]) => d).length;
+const ext = { target: '_blank', rel: 'noopener' };
 ---
-<Base title="Research" description="HexGuard designs open hardware for learning and research: SHURIKEN Mk.I, a fault-injection glitcher, the Dojo Probe and practice target boards, published in HWDOJO's Arsenal.">
+<Base title="Research" description="HexGuard designs open hardware for learning and research: SHURIKEN Mk.I, a fault-injection glitcher, the Dojo Probe and practice target boards, published in HWDOJO's Arsenal, plus open-source tools like Farsight and Magnetite.">
   <section class="intro wrap">
     <p class="hg-label">01 — Research</p>
-    <h1 class="hg-display">Tools we design and build ourselves</h1>
-    <p class="lede">Our research is open hardware for learning and breaking things properly. Each tool is built for the bench you learn on at HWDOJO, and each one is open about how it works, down to the pin map.</p>
+    <h1 class="hg-display">Open tools for hardware security research</h1>
+    <p class="lede">We design hardware for the HWDOJO bench: a radio multi-tool, a probe, a glitcher and real practice boards. Every design is published, down to the pin map, alongside open-source software and guides.</p>
+    <nav class="jump" aria-label="On this page">
+      <a href="#shuriken">SHURIKEN Mk.I</a>
+      <a href="#drawing-board">On the drawing board</a>
+      <a href="#targets">Practice targets</a>
+      <a href="#open-source">Open source</a>
+    </nav>
   </section>
 
-  <section class="section wrap" aria-labelledby="arsenal-heading">
+  <!-- SHURIKEN -->
+  <section class="section wrap" id="shuriken" aria-labelledby="shuriken-heading">
     <div class="section-head">
-      <h2 class="hg-display" id="arsenal-heading">The Arsenal</h2>
-      <p class="hg-label">{TOOLS.length} projects</p>
+      <h2 class="hg-display" id="shuriken-heading">{shuriken.name}</h2>
+      <p class="hg-label">02 — Featured · <span class="status">{shuriken.status}</span></p>
+    </div>
+
+    <div class="sh-hero">
+      <figure class="sh-render">
+        <img src={SHURIKEN.hero.src} srcset={SHURIKEN.hero.srcset} sizes="(max-width: 899px) 90vw, 40vw" width={SHURIKEN.hero.width} height={SHURIKEN.hero.height} alt={SHURIKEN.hero.alt} />
+      </figure>
+      <div class="sh-copy">
+        <p class="big">{shuriken.tagline}</p>
+        <p class="bands">Sub-GHz · LoRa · NFC · 2.4 GHz · IR · USB-C · microSD</p>
+        <p class="muted">{SHURIKEN.status}</p>
+        <dl class="facts">
+          {SHURIKEN.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+        <p class="links">
+          <a class="text-link" href={SHURIKEN.page} {...ext}>Full build log on hwdojo.com ↗</a>
+          <a class="text-link" href={SHURIKEN.repo} {...ext}>Source on GitHub, MIT ↗</a>
+        </p>
+      </div>
+    </div>
+
+    <ul class="gallery">
+      {SHURIKEN.gallery.map((g) => (
+        <li>
+          <figure>
+            <img src={g.src} srcset={g.srcset} sizes="(max-width: 719px) 90vw, 30vw" width={g.width} height={g.height} alt={g.alt} loading="lazy" />
+            <figcaption>{g.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+
+    <div class="split">
+      <h3 class="hg-label sub">What’s on the board</h3>
+      <div class="table-wrap">
+        <table class="spec">
+          <thead><tr><th scope="col">Function</th><th scope="col">Hardware</th><th scope="col">Details</th></tr></thead>
+          <tbody>
+            {SHURIKEN.features.map(([f, hw, d]) => <tr><th scope="row">{f}</th><td>{hw}</td><td>{d}</td></tr>)}
+          </tbody>
+        </table>
+        <p class="muted note">{SHURIKEN.architecture}</p>
+      </div>
+    </div>
+
+    <div class="split">
+      <h3 class="hg-label sub">The firmware</h3>
+      <div>
+        <p class="muted">{SHURIKEN.firmware}</p>
+        <ul class="screens">
+          {SHURIKEN.screens.map((s) => (
+            <li>
+              <figure>
+                <img src={s.src} width="240" height="240" alt={s.alt} loading="lazy" />
+                <figcaption>{s.caption}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="split">
+      <h3 class="hg-label sub">The build · {done} of {SHURIKEN.steps.length}</h3>
+      <ol class="steps">
+        {SHURIKEN.steps.map(([label, isDone]) => (
+          <li data-step={isDone ? 'done' : 'todo'}>
+            <span class="mark" aria-hidden="true">{isDone ? '■' : '□'}</span>
+            <span>{label}</span>
+            <span class="visually-hidden">{isDone ? '(done)' : '(to do)'}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Drawing board -->
+  <section class="section wrap" id="drawing-board" aria-labelledby="db-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="db-heading">On the drawing board</h2>
+      <p class="hg-label">03 — Next for the bench</p>
     </div>
     <div class="tools">
-      {TOOLS.map((tool, index) => <ToolCard tool={tool} index={index} />)}
+      {drawingBoard.map((tool, index) => <ToolCard tool={tool} index={index} />)}
     </div>
-    <p class="all"><a class="text-link" href="https://hwdojo.com/arsenal" target="_blank" rel="noopener">All tools on hwdojo.com/arsenal →</a></p>
+  </section>
+
+  <!-- Targets -->
+  <section class="section wrap" id="targets" aria-labelledby="targets-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="targets-heading">{targetsTool.name}</h2>
+      <p class="hg-label">04 — <span class="status">{targetsTool.status}</span> · {TARGETS.length} boards</p>
+    </div>
+    <p class="lede-sm">The Boards from the Bench, built for real. Each runs the same firmware as its Labs on HWDOJO, so you can do them with real probes and clips.</p>
+    <ul class="targets">
+      {TARGETS.map((t) => (
+        <li>
+          <h3>{t.name}</h3>
+          <p>{t.text}</p>
+          <p class="labs">{t.labs === 0 ? 'Labs coming' : t.labs === 1 ? 'Runs 1 Lab' : `Runs ${t.labs} Labs`}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="all"><a class="text-link" href="https://hwdojo.com/arsenal" {...ext}>All tools on hwdojo.com/arsenal →</a></p>
+  </section>
+
+  <!-- Open source -->
+  <section class="section wrap" id="open-source" aria-labelledby="os-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="os-heading">Open source</h2>
+      <p class="hg-label">05 — Software and guides</p>
+    </div>
+    <div class="projects">
+      {OPEN_SOURCE.map((p) => (
+        <article class:list={['project', { 'has-image': p.image }]}>
+          {p.image && <img src={p.image.src} width={p.image.width} height={p.image.height} alt={p.image.alt} loading="lazy" />}
+          <div class="project-body">
+            <h3 class="hg-display">{p.name}</h3>
+            <p class="tagline">{p.tagline}</p>
+            <ul class="points">{p.points.map((pt) => <li>{pt}</li>)}</ul>
+            <p class="muted small">{p.status}</p>
+            <p class="links">
+              <a class="text-link" href={p.repo} {...ext}>GitHub ↗</a>
+              {p.extra && <a class="text-link" href={p.extra.href} {...ext}>{p.extra.label} ↗</a>}
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
   </section>
 </Base>
 
 <style>
+  .jump { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 2rem; }
+  .jump a {
+    font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none;
+    color: var(--hg-stone-light); border-bottom: 1px solid var(--hg-stone-dark); padding-bottom: 0.15rem;
+  }
+  .jump a:hover { color: var(--hg-signal); border-color: var(--hg-signal); }
+  .status { color: var(--hg-signal); }
+  .muted { color: var(--hg-stone-light); }
+  .small { font-size: 0.8125rem; }
+  figure { margin: 0; }
+  img { background: #0c0c0c; }
+
+  .sh-hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  .sh-render img { width: 100%; max-width: 30rem; margin-inline: auto; background: none; }
+  .big { margin: 0 0 1rem; font-size: clamp(1.25rem, 2.4vw, 1.625rem); line-height: 1.45; }
+  .bands { margin: 0 0 1.25rem; font-size: 0.8125rem; letter-spacing: 0.12em; color: var(--hg-signal); }
+  .facts { margin: 1.75rem 0; border-top: 1px solid var(--hg-stone-dark); }
+  .facts div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
+  .facts dt { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hg-stone-light); padding-top: 0.15rem; }
+  .facts dd { margin: 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; margin: 1.25rem 0 0; }
+
+  .gallery { list-style: none; padding: 0; margin: clamp(3rem, 6vw, 4.5rem) 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .gallery img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; border: 1px solid var(--hg-stone-dark); }
+  figcaption { margin-top: 0.6rem; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-stone-light); }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 2rem; padding: 2.5rem 0; border-top: 1px solid var(--hg-stone-dark); }
+  .sub { margin: 0.3rem 0 0; font-size: 0.75rem; color: var(--hg-stone-light); }
+  .table-wrap { overflow-x: auto; }
+  .spec { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  .spec th, .spec td { text-align: left; padding: 0.65rem 1rem 0.65rem 0; border-bottom: 1px solid var(--hg-stone-dark); vertical-align: top; }
+  .spec thead th { font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hg-stone-light); font-weight: 500; }
+  .spec tbody th { font-weight: 500; white-space: nowrap; }
+  .spec td:last-child { color: var(--hg-stone-light); }
+  .note { margin: 1.5rem 0 0; font-size: 0.875rem; max-width: 48rem; }
+
+  .screens { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
+  @media (max-width: 1099px) { .screens { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 479px) { .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .screens img { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--hg-stone-dark); }
+  .screens figcaption { letter-spacing: 0.08em; text-transform: none; font-size: 0.75rem; }
+
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+  .steps li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); padding: 0.45rem 0; color: var(--hg-stone-light); }
+  .steps li[data-step='done'] { color: var(--hg-bone); }
+  .steps li[data-step='done'] .mark { color: var(--hg-signal); }
+
   .tools { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+
+  .lede-sm { margin: 0 0 2rem; max-width: 46rem; color: var(--hg-stone-light); }
+  .targets {
+    list-style: none; margin: 0; padding: 0; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    border-top: 1px solid var(--hg-stone-dark); border-left: 1px solid var(--hg-stone-dark);
+  }
+  .targets li { padding: 1.5rem; border-right: 1px solid var(--hg-stone-dark); border-bottom: 1px solid var(--hg-stone-dark); display: flex; flex-direction: column; }
+  .targets h3 { margin: 0 0 0.6rem; font-size: 0.9375rem; font-weight: 500; }
+  .targets p { margin: 0; font-size: 0.875rem; color: var(--hg-stone-light); }
+  .targets .labs { margin-top: auto; padding-top: 1rem; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hg-signal); }
   .all { margin: 2.5rem 0 0; }
+
+  .projects { display: grid; gap: 1.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project { border: 1px solid var(--hg-stone-dark); display: flex; flex-direction: column; }
+  .project > img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-bottom: 1px solid var(--hg-stone-dark); }
+  .project-body { padding: 1.75rem; display: flex; flex-direction: column; gap: 0.9rem; flex: 1; }
+  .project h3 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1; }
+  .project .tagline { margin: 0; }
+  .points { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; font-size: 0.875rem; color: var(--hg-stone-light); }
+  .points li::marker { color: var(--hg-signal); }
+  .project .links { margin-top: auto; }
+  .project p.muted { margin: 0; }
+
+  @media (max-width: 899px) {
+    .sh-hero, .projects { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 719px) {
+    .split { grid-template-columns: 1fr; gap: 1rem; }
+    .gallery { grid-template-columns: 1fr; }
+    .facts div { grid-template-columns: 1fr; gap: 0.2rem; }
+  }
 </style>
