@@ -100,6 +100,7 @@ const featured = TOOLS.find((t) => t.featured)!;
   .big { margin: 0 0 1.75rem; font-size: clamp(1.25rem, 2.4vw, 1.75rem); line-height: 1.45; max-width: 46rem; }
   .about-strip .text-link { color: var(--hg-ink); border-bottom-color: var(--hg-ink); }
   .about-strip .text-link:hover { color: var(--hg-stone-dark); }
+  .about-strip :focus-visible { outline-color: var(--hg-ink); }
 
   @media (max-width: 899px) {
     .hero-grid, .featured, .about-grid { grid-template-columns: 1fr; }

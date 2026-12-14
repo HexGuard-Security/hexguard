@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readPage } from './helpers.mjs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { readPage, DIST } from './helpers.mjs';
 
 const home = () => readPage('/');
 
@@ -41,4 +43,10 @@ test('home describes the past only in the approved wording', () => {
   const html = home();
   assert.doesNotMatch(html, /testing hardware and software/i);
   assert.ok(html.includes('doing hardware and software security work for companies'));
+});
+
+test('focus outline on the light about strip is ink, not signal (contrast on bone)', () => {
+  const dir = join(DIST, '_astro');
+  const css = readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
+  assert.match(css, /\.about-strip[^{}]*:focus-visible[^{}]*\{[^}]*outline-color:\s*(var\(--hg-ink\)|#121212)/i);
 });
