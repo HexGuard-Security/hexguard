@@ -85,18 +85,29 @@ const ELSEWHERE = [
   { label: 'YouTube', href: 'https://www.youtube.com/@seedon' },
 ];
 ---
-<Base title="Adlin Seedon D'Souza" description="Adlin Seedon D'Souza is a hardware security researcher, tool builder and teacher at HexGuard Security, and the person behind HWDOJO, SHURIKEN and Farsight.">
+<Base title="Adlin Seedon D'Souza" description="Adlin Seedon D'Souza works on hardware security at HexGuard Security: HWDOJO, SHURIKEN Mk.I, Farsight and other open projects.">
   <section class="intro wrap">
     <p class="hg-label"><a class="back" href="/about/">← The team</a></p>
     <h1 class="hg-display">Adlin Seedon D'Souza</h1>
-    <p class="lede">Hardware security researcher, tool builder and teacher. Adlin started HexGuard Security in 2020 and builds <a href="https://hwdojo.com" target="_blank" rel="noopener">HWDOJO</a>, where anyone can learn hardware hacking from a browser.</p>
+    <p class="lede">Adlin works on hardware security at HexGuard and builds <a href="https://hwdojo.com" target="_blank" rel="noopener">HWDOJO</a>, a place to learn hardware hacking from a browser.</p>
   </section>
 
   <section class="section wrap split">
     <p class="hg-label">01 — About</p>
     <div class="prose">
-      <p class="big">More than ten years in hardware security: radio, drones, embedded devices and the firmware that runs them.</p>
-      <p>The work keeps coming back to two things: building tools that make a system's weaknesses visible, and teaching other people how to find them. Today that means HWDOJO's Paths and Labs, the hardware in the HWDOJO Arsenal, open projects on GitHub, and talks and workshops at security conferences.</p>
+      <p class="big">Most of the work happens at the bench: radios, drones, embedded boards and the firmware inside them.</p>
+      <p>Adlin's GitHub profile puts it in three lines: find weaknesses in systems, build tools to expose them, and work out ways to understand them. Everything below falls into one of those, and most of it is published so others can pick it up.</p>
+
+      <h3 class="thread">Finding weaknesses</h3>
+      <p>The focus is hardware: radio from sub-GHz to 2.4 GHz, LoRa and NFC, drone links and flight controllers, and the debug ports, flash chips and boot chains of everyday devices. DroneSec Resources collects the reading for one corner of it.</p>
+
+      <h3 class="thread">Building tools</h3>
+      <p>When the right tool doesn't exist, Adlin builds one. SHURIKEN Mk.I is a board designed from scratch, with its firmware interface written in an emulator before the hardware arrived. Farsight and Cloudrift came from the same habit on the software side, and Magnetite is a capability-based microkernel written in Rust. The everyday languages are Python, Rust, C and C++.</p>
+
+      <h3 class="thread">Teaching</h3>
+      <p>Most of what Adlin learns ends up as something someone else can learn from: the Paths and Labs on HWDOJO, the free Hardware Hacking Starter Pack, and workshops such as building your own PCB tools from scratch. At Seasides in Goa, Adlin helps run HW101, the Hardware Hacking Village, where visitors solder their own badge.</p>
+
+      <p class="aside">Away from the bench: GeoGuessr. HW101 runs a tournament for that too.</p>
       <ul class="focus">
         {FOCUS.map((f) => <li>{f}</li>)}
       </ul>
@@ -162,6 +173,8 @@ const ELSEWHERE = [
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 2rem; }
   .split > .hg-label { margin: 0.4rem 0 0; color: var(--hg-stone-light); font-size: 0.75rem; }
   .big { margin-top: 0; font-size: clamp(1.25rem, 2.4vw, 1.625rem); line-height: 1.45; }
+  .thread { margin: 2.25rem 0 0.5rem; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hg-signal); }
+  .aside { margin-top: 2rem; font-size: 0.875rem; color: var(--hg-stone-light); }
   .focus {
     list-style: none; padding: 0; margin: 2rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem;
   }

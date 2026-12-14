@@ -100,3 +100,11 @@ test('404 is not indexed and claims no canonical address', () => {
 test('about no longer heads the registered details "Company"', () => {
   assert.doesNotMatch(readPage('/about/'), /<h2[^>]*>Company<\/h2>/);
 });
+
+test('Adlin profile stays humble and has a full About section', () => {
+  const html = decode(readPage(ADLIN));
+  assert.doesNotMatch(html, /tool builder and teacher|More than ten years|started HexGuard/);
+  for (const h of ['Finding weaknesses', 'Building tools', 'Teaching']) {
+    assert.match(html, new RegExp(`<h3[^>]*>${h}</h3>`), h);
+  }
+});
