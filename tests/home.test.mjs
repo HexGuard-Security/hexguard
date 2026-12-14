@@ -51,9 +51,10 @@ test('focus outline on the light about strip is ink, not signal (contrast on bon
   assert.match(css, /\.about-strip[^{}]*:focus-visible[^{}]*\{[^}]*outline-color:\s*(var\(--hg-ink\)|#121212)/i);
 });
 
-test('hero has the glitch canvas and keeps the logo for visitors without JavaScript', () => {
+test('hero has the teardown canvas and keeps the logo for visitors without JavaScript', () => {
   const art = home().match(/<div class="art"[\s\S]*?<\/div>/)?.[0] ?? '';
-  assert.match(art, /<canvas\b[^>]*class="glitch"/);
+  assert.match(art, /<canvas\b[^>]*class="teardown"/);
+  assert.doesNotMatch(home(), /class="glitch"/);
   assert.match(art, /<img\b[^>]*hexguard-mark-signal/);
 });
 

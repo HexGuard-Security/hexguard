@@ -51,3 +51,15 @@ test('header links to Research, About, Contact and HWDOJO', () => {
   for (const href of ['/research/', '/about/', '/contact/']) assert.ok(html.includes(`href="${href}"`), href);
   assert.match(html, /href="https:\/\/hwdojo\.com\/?"/);
 });
+
+test('the page background is Void, pure black, and the browser theme matches', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { DIST } = await import('./helpers.mjs');
+  const dir = join(DIST, '_astro');
+  const css = readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
+  assert.match(css, /--hg-void:\s*#000(000)?\b/i);
+  assert.match(css, /body\{[^}]*background:\s*var\(--hg-void\)/);
+  assert.match(readPage('/'), /<meta name="theme-color" content="#000000"/);
+  assert.match(readFileSync(join(DIST, 'site.webmanifest'), 'utf8'), /"background_color":\s*"#000000"/);
+});

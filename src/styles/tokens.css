@@ -1,7 +1,8 @@
 /* HexGuard Security brand tokens, from HexGuard-Security/hexguard-brand tokens/colors.css (fonts self-hosted, see global.css) */
 
 :root {
-  --hg-ink: #121212;
+  --hg-void: #000000; /* page background: pitch black */
+  --hg-ink: #121212;  /* raised surfaces: cards, header, panels */
   --hg-bone: #EDE9E1;
   --hg-paper: #F7F5F0;
   --hg-signal: #FF5A1F;

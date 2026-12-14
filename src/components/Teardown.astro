@@ -1,0 +1,38 @@
+---
+// The hero: a device that tears itself down into its layers. The script lives in
+// src/scripts/teardown.ts. Without JavaScript the plain HexGuard mark shows instead; with
+// reduced motion the teardown is drawn once, already open, and never animates.
+import mark from '../assets/brand/hexguard-mark-signal.svg';
+---
+<div class="art" aria-hidden="true" data-teardown>
+  <img src={mark.src} width="400" height="350" alt="" />
+  <canvas class="teardown" width="560" height="600"></canvas>
+  <p class="coord" data-coord>0x00 · HEXGUARD</p>
+</div>
+
+<script>
+  import { startTeardown } from '../scripts/teardown';
+  const root = document.querySelector<HTMLElement>('[data-teardown]');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (root) startTeardown(root, still);
+</script>
+
+<style>
+  .art { position: relative; justify-self: end; width: min(100%, 36rem); }
+  .art::before {
+    content: ''; position: absolute; inset: -6%;
+    background-image: linear-gradient(var(--hg-stone-dark) 1px, transparent 1px), linear-gradient(90deg, var(--hg-stone-dark) 1px, transparent 1px);
+    background-size: 2.5rem 2.5rem; opacity: 0.3;
+    mask-image: radial-gradient(circle at 40% 55%, #000 30%, transparent 68%);
+  }
+  img { position: relative; display: block; width: 62%; height: auto; margin: 10% auto; }
+  canvas { position: relative; display: none; width: 100%; height: auto; aspect-ratio: 560 / 600; cursor: grab; touch-action: pan-y; }
+  canvas:active { cursor: grabbing; }
+  .is-live img { display: none; }
+  .is-live canvas { display: block; }
+  .coord { position: relative; margin: 0.75rem 0 0; text-align: center; font-size: 0.6875rem; letter-spacing: 0.3em; color: var(--hg-stone-light); }
+  @media (max-width: 899px) {
+    .art { width: 100%; max-width: 30rem; justify-self: center; order: -1; }
+    .art::before { display: none; }
+  }
+</style>
