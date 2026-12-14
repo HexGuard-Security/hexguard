@@ -5,9 +5,9 @@ export const COMPANY = {
 } as const;
 
 export const EMAILS = {
-  press: 'marketing@hwdojo.com',
-  security: 'security@hwdojo.com',
-  privacy: 'privacy@hwdojo.com',
+  press: 'marketing@hexguard.net',
+  security: 'security@hexguard.net',
+  privacy: 'privacy@hexguard.net',
 } as const;
 
 export const HWDOJO_URL = 'https://hwdojo.com';

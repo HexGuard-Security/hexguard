@@ -29,8 +29,8 @@ test('about has the approved history line and the CIN', () => {
 
 test('contact has mailto links, learner support link, CIN and no form', () => {
   const html = readPage('/contact/');
-  assert.ok(html.includes('href="mailto:marketing@hwdojo.com"'));
-  assert.ok(html.includes('href="mailto:security@hwdojo.com"'));
+  assert.ok(html.includes('href="mailto:marketing@hexguard.net"'));
+  assert.ok(html.includes('href="mailto:security@hexguard.net"'));
   assert.ok(html.includes('https://hwdojo.com/contact'));
   assert.ok(html.includes(CIN));
   assert.doesNotMatch(html, /<form/);
@@ -38,7 +38,7 @@ test('contact has mailto links, learner support link, CIN and no form', () => {
 
 test('privacy names the privacy address and HWDOJO policy', () => {
   const html = readPage('/privacy/');
-  assert.ok(html.includes('privacy@hwdojo.com'));
+  assert.ok(html.includes('privacy@hexguard.net'));
   assert.ok(html.includes('https://hwdojo.com/legal/privacy'));
 });
 
@@ -84,4 +84,15 @@ test('Adlin profile page has the name, talks, projects and public profiles', () 
     assert.ok(html.includes(`href="${href}"`), `missing link ${href}`);
   }
   assert.ok(html.includes('href="/about/"'), 'links back to About');
+});
+
+test('contact makes no reply-time promise', () => {
+  assert.doesNotMatch(readPage('/contact/'), /working days/);
+});
+
+test('404 is not indexed and claims no canonical address', () => {
+  const html = readPage('/404');
+  assert.doesNotMatch(html, /rel="canonical"/);
+  assert.doesNotMatch(html, /og:url/);
+  assert.match(html, /<meta name="robots" content="noindex"/);
 });

@@ -10,7 +10,7 @@ const textOf = (html) => html.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/
 // The AI-tool name is decoded at runtime so this file never contains it.
 const AI = Buffer.from('Y2xhdWRl', 'base64').toString();
 const AI_RE = new RegExp(AI, 'i');
-const BANNED = new RegExp(`pentest|penetration test|vapt|consultation|engagement|our services|${AI}`, 'i');
+const BANNED = new RegExp(`pentest|penetration test|vapt|consultation|engagement|our services|clients|${AI}`, 'i');
 
 test('every page is built', () => {
   assert.ok(pages.length >= 7, `only ${pages.length} pages`);
@@ -86,6 +86,6 @@ test('no commit message carries AI attribution', () => {
 test('every email address is shielded from Cloudflare email obfuscation', () => {
   for (const { name, html } of pages) {
     const outside = html.replace(/<!--email_off-->[\s\S]*?<!--\/email_off-->/g, '');
-    assert.doesNotMatch(outside, /mailto:|@hwdojo\.com/, `${name} has an email outside <!--email_off-->`);
+    assert.doesNotMatch(outside, /mailto:|@(hwdojo\.com|hexguard\.net)/, `${name} has an email outside <!--email_off-->`);
   }
 });
