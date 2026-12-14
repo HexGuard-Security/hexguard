@@ -86,10 +86,15 @@ const ELSEWHERE = [
 ];
 ---
 <Base title="Adlin Seedon D'Souza" description="Adlin Seedon D'Souza works on hardware security at HexGuard Security: HWDOJO, SHURIKEN Mk.I, Farsight and other open projects.">
-  <section class="intro wrap">
-    <p class="hg-label"><a class="back" href="/about/">← The team</a></p>
-    <h1 class="hg-display">Adlin Seedon D'Souza</h1>
-    <p class="lede">Adlin works on hardware security at HexGuard and builds <a href="https://hwdojo.com" target="_blank" rel="noopener">HWDOJO</a>, a place to learn hardware hacking from a browser.</p>
+  <section class="intro wrap person">
+    <div>
+      <p class="hg-label"><a class="back" href="/about/">← The team</a></p>
+      <h1 class="hg-display">Adlin Seedon D'Souza</h1>
+      <p class="lede">Adlin works on hardware security at HexGuard and builds <a href="https://hwdojo.com" target="_blank" rel="noopener">HWDOJO</a>, a place to learn hardware hacking from a browser.</p>
+    </div>
+    <figure class="portrait">
+      <img src="/images/team/adlin-seedon-dsouza-960.webp" srcset="/images/team/adlin-seedon-dsouza-480.webp 480w, /images/team/adlin-seedon-dsouza-960.webp 960w" sizes="(max-width: 719px) 70vw, 26rem" width="960" height="960" alt="Portrait of Adlin Seedon D'Souza in a black T-shirt, arms crossed, in black and white with an orange glitch edge." />
+    </figure>
   </section>
 
   <section class="section wrap split">
@@ -169,6 +174,9 @@ const ELSEWHERE = [
   .back { color: var(--hg-signal); text-decoration: none; }
   .back:hover { color: var(--hg-bone); }
   .intro h1 { max-width: 14ch; }
+  .person { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 4rem); align-items: end; }
+  .portrait { margin: 0; justify-self: end; width: min(100%, 26rem); border: 1px solid var(--hg-stone-dark); }
+  .portrait img { display: block; width: 100%; height: auto; }
   .lede a { color: var(--hg-bone); text-decoration-color: var(--hg-signal); text-underline-offset: 0.2em; }
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 2rem; }
   .split > .hg-label { margin: 0.4rem 0 0; color: var(--hg-stone-light); font-size: 0.75rem; }
@@ -199,6 +207,8 @@ const ELSEWHERE = [
   .also { margin: 1.5rem 0 0; font-size: 0.875rem; color: var(--hg-stone-light); }
   .elsewhere { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.5rem; }
   @media (max-width: 719px) {
+    .person { grid-template-columns: 1fr; }
+    .portrait { order: -1; justify-self: start; width: min(70%, 18rem); }
     .split, .talks li { grid-template-columns: 1fr; }
     .talks li { gap: 0.25rem; }
   }

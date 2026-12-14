@@ -1,6 +1,6 @@
 ---
 import { COMPANY } from '../data/site';
-import { PROFILES, TEAM, initials } from '../data/team';
+import { PROFILES, TEAM } from '../data/team';
 import Base from '../layouts/Base.astro';
 ---
 <Base title="About" description="HexGuard Security makes hardware security learnable by anyone with a browser, and builds the open tools that go with it. Meet the team behind HWDOJO.">
@@ -23,16 +23,16 @@ import Base from '../layouts/Base.astro';
       <h2 id="team-heading" class="hg-display">The team</h2>
       <p class="hg-label">03 — {TEAM.length} people</p>
     </div>
-    <ul class="team">
-      {TEAM.map((name) => (
+    <ol class="roster">
+      {TEAM.map((name, i) => (
         <li>
-          <span class="mono hg-display" aria-hidden="true">{initials(name)}</span>
+          <span class="idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           {PROFILES[name]
-            ? <a class="name profile" href={`/team/${PROFILES[name]}/`}>{name}<span class="arrow" aria-hidden="true"> →</span></a>
-            : <span class="name">{name}</span>}
+            ? <a class="who profile hg-display" href={`/team/${PROFILES[name]}/`}>{name}<span class="go">Profile <span aria-hidden="true">→</span></span></a>
+            : <span class="who hg-display">{name}</span>}
         </li>
       ))}
-    </ul>
+    </ol>
   </section>
 
   <section class="section wrap" aria-labelledby="company-heading">
@@ -52,23 +52,20 @@ import Base from '../layouts/Base.astro';
   .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 2rem; }
   .story .hg-label { margin: 0.4rem 0 0; color: var(--hg-stone-light); font-size: 0.75rem; }
   .big { margin-top: 0; font-size: clamp(1.25rem, 2.4vw, 1.625rem); line-height: 1.45; }
-  .team {
-    list-style: none; margin: 0; padding: 0; display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-    border-top: 1px solid var(--hg-stone-dark); border-left: 1px solid var(--hg-stone-dark);
+  .roster { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
+  .roster li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: baseline; border-bottom: 1px solid var(--hg-stone-dark); }
+  .idx { font-size: 0.75rem; letter-spacing: 0.2em; color: var(--hg-stone-light); }
+  .who {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1.1rem 0;
+    font-size: clamp(1.75rem, 4.2vw, 3rem); line-height: 1; color: var(--hg-bone); text-decoration: none;
   }
-  .team li {
-    display: grid; gap: 0.35rem; align-content: start; padding: 1.5rem;
-    border-right: 1px solid var(--hg-stone-dark); border-bottom: 1px solid var(--hg-stone-dark);
+  .go {
+    font-family: var(--hg-font-mono); font-weight: 500; font-stretch: 100%; font-size: 0.75rem; letter-spacing: 0.2em;
+    color: var(--hg-signal); white-space: nowrap;
   }
-  .mono {
-    display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin-bottom: 1rem;
-    font-size: 1.5rem; color: var(--hg-signal); border: 1px solid var(--hg-stone-dark);
-  }
-  .name { font-weight: 500; }
-  .profile { text-decoration: none; }
-  .profile .arrow { color: var(--hg-signal); }
-  .profile:hover { color: var(--hg-signal); }
+  .profile { transition: color 120ms, padding-left 160ms; }
+  .profile:hover { color: var(--hg-signal); padding-left: 0.75rem; }
+  @media (max-width: 479px) { .roster li { grid-template-columns: 2.25rem minmax(0, 1fr); } }
   .facts { margin: 0; border-top: 1px solid var(--hg-stone-dark); max-width: 52rem; }
   .facts div { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
   .facts dt { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hg-stone-light); padding-top: 0.15rem; }

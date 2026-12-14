@@ -108,3 +108,18 @@ test('Adlin profile stays humble and has a full About section', () => {
     assert.match(html, new RegExp(`<h3[^>]*>${h}</h3>`), h);
   }
 });
+
+test('Adlin profile shows the portrait, served locally, with alt text', () => {
+  const html = decode(readPage(ADLIN));
+  const img = html.match(/<img\b[^>]*adlin-seedon-dsouza-960\.webp[^>]*>/)?.[0];
+  assert.ok(img, 'no portrait');
+  assert.match(img, /alt="Portrait of Adlin Seedon D'Souza[^"]*"/);
+  assert.match(img, /\swidth="\d+"/);
+});
+
+test('about shows the team as a numbered roster, not tiles', () => {
+  const html = decode(readPage('/about/'));
+  const roster = html.match(/<ol class="roster"[\s\S]*?<\/ol>/)?.[0] ?? '';
+  assert.equal(roster.match(/<li\b/g)?.length, TEAM.length);
+  assert.doesNotMatch(html, /class="mono/);
+});
