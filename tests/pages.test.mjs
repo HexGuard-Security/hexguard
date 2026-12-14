@@ -123,3 +123,17 @@ test('about shows the team as a numbered roster, not tiles', () => {
   assert.equal(roster.match(/<li\b/g)?.length, TEAM.length);
   assert.doesNotMatch(html, /class="mono/);
 });
+
+test('contact is a full page: routing, disclosure steps, FAQ, events, press kit and office', () => {
+  const html = decode(readPage('/contact/'));
+  for (const id of ['routes', 'security', 'faq', 'events', 'press', 'office']) {
+    assert.match(html, new RegExp(`<section[^>]*id="${id}"`), `missing section ${id}`);
+  }
+  const disclosure = html.match(/<ol class="steps"[\s\S]*?<\/ol>/)?.[0] ?? '';
+  assert.ok((disclosure.match(/<li\b/g)?.length ?? 0) >= 4, 'disclosure needs at least 4 steps');
+  assert.ok((html.match(/<details\b/g)?.length ?? 0) >= 5, 'FAQ needs at least 5 questions');
+  assert.ok(html.includes('href="https://github.com/HexGuard-Security/hexguard-brand"'), 'press kit link');
+  assert.ok(html.includes('href="mailto:privacy@hexguard.net"'), 'privacy address');
+  assert.match(html, /IST|UTC\+5:30/);
+  assert.doesNotMatch(html, /<form\b/);
+});
