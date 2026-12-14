@@ -1,4 +1,4 @@
-# HexGuard
+# HEXGUARD
 
 Source code for [hexguard.net](https://hexguard.net).
 
