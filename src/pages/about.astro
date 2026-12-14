@@ -1,0 +1,77 @@
+---
+import { COMPANY } from '../data/site';
+import { TEAM, initials } from '../data/team';
+import Base from '../layouts/Base.astro';
+---
+<Base title="About" description="HexGuard Security makes hardware security learnable by anyone with a browser, and builds the open tools that go with it. Meet the team behind HWDOJO.">
+  <section class="intro wrap">
+    <p class="hg-label">01 — About</p>
+    <h1 class="hg-display">Hardware security, made learnable</h1>
+    <p class="lede">Our mission is to make hardware security learnable by anyone with a browser, and to build the open tools that go with it.</p>
+  </section>
+
+  <section class="section wrap story">
+    <p class="hg-label">02 — Story</p>
+    <div class="prose">
+      <p class="big">HexGuard began in 2020 doing hardware and software security work for companies, and now puts everything it learned into education and research.</p>
+      <p>That work happens in two places. <a href="https://hwdojo.com" target="_blank" rel="noopener">HWDOJO</a> is where people learn: structured Paths, and hands-on Labs on an emulated board running real firmware. Our <a href="/research/">research</a> is the hardware we design for that bench, published openly in the HWDOJO Arsenal.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="team-heading">
+    <div class="section-head">
+      <h2 id="team-heading" class="hg-display">The team</h2>
+      <p class="hg-label">03 — {TEAM.length} people</p>
+    </div>
+    <ul class="team">
+      {TEAM.map((name) => (
+        <li>
+          <span class="mono hg-display" aria-hidden="true">{initials(name)}</span>
+          <span class="name">{name}</span>
+          <span class="role">Team member</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="company-heading">
+    <div class="section-head">
+      <h2 id="company-heading" class="hg-display">Company</h2>
+      <p class="hg-label">04 — Registered details</p>
+    </div>
+    <dl class="facts">
+      <div><dt>Legal name</dt><dd>{COMPANY.legalName}</dd></div>
+      <div><dt>CIN</dt><dd>{COMPANY.cin}</dd></div>
+      <div><dt>Registered office</dt><dd>{COMPANY.address.join(', ')}</dd></div>
+    </dl>
+  </section>
+</Base>
+
+<style>
+  .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 2rem; }
+  .story .hg-label { margin: 0.4rem 0 0; color: var(--hg-stone-light); font-size: 0.75rem; }
+  .big { margin-top: 0; font-size: clamp(1.25rem, 2.4vw, 1.625rem); line-height: 1.45; }
+  .team {
+    list-style: none; margin: 0; padding: 0; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    border-top: 1px solid var(--hg-stone-dark); border-left: 1px solid var(--hg-stone-dark);
+  }
+  .team li {
+    display: grid; gap: 0.35rem; align-content: start; padding: 1.5rem;
+    border-right: 1px solid var(--hg-stone-dark); border-bottom: 1px solid var(--hg-stone-dark);
+  }
+  .mono {
+    display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin-bottom: 1rem;
+    font-size: 1.5rem; color: var(--hg-signal); border: 1px solid var(--hg-stone-dark);
+  }
+  .name { font-weight: 500; }
+  .role { font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hg-stone-light); }
+  .facts { margin: 0; border-top: 1px solid var(--hg-stone-dark); max-width: 52rem; }
+  .facts div { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
+  .facts dt { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hg-stone-light); padding-top: 0.15rem; }
+  .facts dd { margin: 0; }
+  @media (max-width: 719px) {
+    .story { grid-template-columns: 1fr; }
+    .facts div { grid-template-columns: 1fr; gap: 0.25rem; }
+  }
+</style>

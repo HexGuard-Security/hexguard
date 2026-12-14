@@ -1,0 +1,31 @@
+---
+import { EMAILS } from '../data/site';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Privacy" description="hexguard.net sets no cookies, runs no analytics, loads nothing from third parties and has no forms.">
+  <section class="intro wrap">
+    <p class="hg-label">Legal — Privacy</p>
+    <h1 class="hg-display">Privacy</h1>
+    <p class="lede">Last updated 14 December 2026.</p>
+  </section>
+  <section class="section wrap">
+    <div class="prose">
+      <p>This policy covers hexguard.net, run by HexGuard Security (OPC) Private Limited. It is short because the site collects almost nothing.</p>
+      <h2>What this site does not do</h2>
+      <ul>
+        <li>It sets no cookies.</li>
+        <li>It runs no analytics, tracking pixels or advertising.</li>
+        <li>It loads nothing from third parties: fonts, images and styles are all served from hexguard.net.</li>
+        <li>It has no forms, accounts or sign-ups.</li>
+      </ul>
+      <h2>Hosting</h2>
+      <p>The site is hosted on GitHub Pages and served through Cloudflare. Like any web server, they may record technical details of each request, such as your IP address and browser, in their own logs. We don't receive or control those logs. See GitHub's and Cloudflare's privacy statements for how they handle them.</p>
+      <h2>Email</h2>
+      <p>If you email us, we use your address and message only to reply, and we don't share them.</p>
+      <h2>HWDOJO</h2>
+      <p>HWDOJO has accounts and payments, and its own policy: <a href="https://hwdojo.com/legal/privacy" target="_blank" rel="noopener">hwdojo.com/legal/privacy</a>.</p>
+      <h2>Questions</h2>
+      <p>Write to <a href={`mailto:${EMAILS.privacy}`}>{EMAILS.privacy}</a>.</p>
+    </div>
+  </section>
+</Base>

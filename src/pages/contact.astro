@@ -1,0 +1,62 @@
+---
+import SocialLinks from '../components/SocialLinks.astro';
+import { COMPANY, EMAILS } from '../data/site';
+import Base from '../layouts/Base.astro';
+
+const CHANNELS = [
+  { label: 'Partnerships, events and press', value: EMAILS.press, href: `mailto:${EMAILS.press}` },
+  { label: 'Security issues', value: EMAILS.security, href: `mailto:${EMAILS.security}`, note: 'Report vulnerabilities privately, never in a public issue.' },
+  { label: 'Learner support', value: 'hwdojo.com/contact', href: 'https://hwdojo.com/contact', note: 'Accounts, Passes, Labs and Lessons are handled by the HWDOJO team.', external: true },
+];
+---
+<Base title="Contact" description="Contact HexGuard Security about partnerships, events, press or security issues. Learner support for HWDOJO is at hwdojo.com/contact.">
+  <section class="intro wrap">
+    <p class="hg-label">01 — Contact</p>
+    <h1 class="hg-display">Get in touch</h1>
+    <p class="lede">We read everything. Email is the fastest way to reach us, and we usually reply within two working days.</p>
+  </section>
+
+  <section class="section wrap">
+    <ul class="channels">
+      {CHANNELS.map(({ label, value, href, note, external }, i) => (
+        <li>
+          <p class="hg-label n">{String(i + 1).padStart(2, '0')} — {label}</p>
+          <a class="value" href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>{value}{external && <span aria-hidden="true"> ↗</span>}</a>
+          {note && <p class="note">{note}</p>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap office">
+    <div>
+      <p class="hg-label n">Office</p>
+      <address>
+        <span>{COMPANY.legalName}</span>
+        {COMPANY.address.map((line) => <span>{line}</span>)}
+        <span class="cin">CIN {COMPANY.cin}</span>
+      </address>
+    </div>
+    <div>
+      <p class="hg-label n">Follow HexGuard</p>
+      <SocialLinks />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .channels { list-style: none; margin: 0; padding: 0; }
+  .channels li:first-child { padding-top: 0; }
+  .channels li { padding: 1.75rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
+  .n { margin: 0 0 0.75rem; color: var(--hg-stone-light); font-size: 0.75rem; }
+  .value {
+    font-family: var(--hg-font-display); font-weight: 800; font-stretch: 75%; text-transform: uppercase;
+    font-size: clamp(1.5rem, 5vw, 3rem); line-height: 1.05; text-decoration: none; overflow-wrap: anywhere;
+  }
+  .value:hover { color: var(--hg-signal); }
+  .note { margin: 0.6rem 0 0; color: var(--hg-stone-light); font-size: 0.875rem; }
+  .office { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+  address { font-style: normal; display: grid; gap: 0.2rem; }
+  .cin { margin-top: 0.6rem; color: var(--hg-stone-light); font-size: 0.875rem; }
+  @media (max-width: 719px) { .office { grid-template-columns: 1fr; } }
+</style>
