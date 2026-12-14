@@ -36,3 +36,9 @@ test('home links to research, about and hwdojo.com', () => {
   assert.ok(html.includes('href="/about/"'));
   assert.match(html, /href="https:\/\/hwdojo\.com\/?"/);
 });
+
+test('home describes the past only in the approved wording', () => {
+  const html = home();
+  assert.doesNotMatch(html, /testing hardware and software/i);
+  assert.ok(html.includes('doing hardware and software security work for companies'));
+});

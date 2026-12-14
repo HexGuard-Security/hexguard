@@ -7,7 +7,10 @@ import { DIST, allHtmlFiles } from './helpers.mjs';
 
 const pages = allHtmlFiles().map((file) => ({ name: relative(DIST, file), html: readFileSync(file, 'utf8') }));
 const textOf = (html) => html.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
-const BANNED = /pentest|penetration test|vapt|consultation|engagement|our services/i;
+// The AI-tool name is decoded at runtime so this file never contains it.
+const AI = Buffer.from('Y2xhdWRl', 'base64').toString();
+const AI_RE = new RegExp(AI, 'i');
+const BANNED = new RegExp(`pentest|penetration test|vapt|consultation|engagement|our services|${AI}`, 'i');
 
 test('every page is built', () => {
   assert.ok(pages.length >= 7, `only ${pages.length} pages`);
@@ -17,9 +20,10 @@ test('the old CIN appears nowhere', () => {
   for (const { name, html } of pages) assert.ok(!html.includes('U72900KA2024PTC186498'), name);
 });
 
-test('no page offers assessment services', () => {
+test('no page offers assessment services or mentions AI tooling', () => {
   for (const { name, html } of pages) {
     assert.doesNotMatch(textOf(html), BANNED, name);
+    assert.doesNotMatch(html, AI_RE, name);
   }
 });
 
@@ -58,7 +62,23 @@ test('sitemap is built', () => {
   assert.ok(existsSync(join(DIST, 'sitemap-index.xml')));
 });
 
+test('no tracked file path mentions AI tooling', () => {
+  const files = execFileSync('git', ['ls-files'], { encoding: 'utf8' });
+  assert.doesNotMatch(files, AI_RE);
+});
+
+test('no tracked file content mentions AI tooling', () => {
+  let hits = '';
+  try {
+    hits = execFileSync('git', ['grep', '-I', '-i', '-l', AI], { encoding: 'utf8' });
+  } catch (e) {
+    if (e.status !== 1) throw e; // git grep exits 1 when nothing matches
+  }
+  assert.equal(hits.trim(), '', `files mention it:\n${hits}`);
+});
+
 test('no commit message carries AI attribution', () => {
   const log = execFileSync('git', ['log', '--format=%B'], { encoding: 'utf8' });
+  assert.doesNotMatch(log, AI_RE);
   assert.doesNotMatch(log, /co-authored-by/i);
 });
