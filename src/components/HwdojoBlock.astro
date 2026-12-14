@@ -1,0 +1,77 @@
+---
+import lockup from '../assets/brand/hwdojo-lockup-horizontal-endorsed-color-on-dark.svg';
+import { HWDOJO_URL } from '../data/site';
+
+const STATS = [
+  { value: '20', label: 'Paths' },
+  { value: '107', label: 'Lessons' },
+  { value: '20', label: 'Labs' },
+  { value: '0', label: 'Things to install' },
+];
+
+const POINTS = [
+  { title: 'The Bench', body: "Labs run on an emulated board with the device's real firmware, and a UART adapter, multimeter, logic analyzer, SWD probe and SPI programmer on the bench beside it." },
+  { title: 'Paths', body: 'From your first multimeter reading, through wired interfaces, PCB reverse engineering and memory chips, to firmware analysis. Each Path ends in checkpoints.' },
+  { title: 'Certified Hardware Hacker', body: 'Every Lesson and Lab you finish counts towards CHH. Every Path, Lesson and Article is free, and so are the first Labs.' },
+];
+---
+<section class="hwdojo" aria-labelledby="hwdojo-heading">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="hg-label">02 — Education</p>
+      <p class="hg-label">hwdojo.com</p>
+    </div>
+
+    <div class="top">
+      <div>
+        <h2 id="hwdojo-heading" class="visually-hidden">HWDOJO</h2>
+        <img class="lockup" src={lockup.src} width="415" height="96" alt="HWDOJO by HexGuard Security" />
+        <p class="pitch">The hardware hacker's workbench. Open a real board in your browser, and learn to take it apart.</p>
+        <a class="cta" href={HWDOJO_URL} target="_blank" rel="noopener">Start learning on HWDOJO <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <dl class="stats">
+        {STATS.map(({ value, label }) => (
+          <div><dt>{label}</dt><dd class="hg-display">{value}</dd></div>
+        ))}
+      </dl>
+    </div>
+
+    <ul class="points">
+      {POINTS.map(({ title, body }, i) => (
+        <li>
+          <p class="hg-label n">{String(i + 1).padStart(2, '0')}</p>
+          <h3>{title}</h3>
+          <p>{body}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hwdojo { padding-block: clamp(3.5rem, 8vw, 6rem); border-top: 1px solid var(--hg-stone-dark); background: #0c0c0c; }
+  .top { display: grid; gap: 3rem; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; }
+  .lockup { width: min(100%, 26rem); height: auto; }
+  .pitch { margin: 1.75rem 0 2rem; font-size: 1.125rem; max-width: 34rem; }
+  .cta {
+    display: inline-block; background: var(--hg-signal); color: var(--hg-ink); text-decoration: none;
+    font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.16em; text-transform: uppercase; padding: 0.95rem 1.3rem;
+  }
+  .cta:hover { background: var(--hg-bone); }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--hg-stone-dark); border-left: 1px solid var(--hg-stone-dark); }
+  .stats div { padding: 1.1rem 1.25rem; border-right: 1px solid var(--hg-stone-dark); border-bottom: 1px solid var(--hg-stone-dark); }
+  .stats dt { font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hg-stone-light); }
+  .stats dd { margin: 0.35rem 0 0; font-size: clamp(2.5rem, 5vw, 3.75rem); line-height: 1; }
+  .points { list-style: none; padding: 0; margin: 3.5rem 0 0; display: grid; gap: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--hg-stone-dark); }
+  .points li { padding: 1.75rem 1.75rem 0 0; }
+  .points li + li { padding-left: 1.75rem; border-left: 1px solid var(--hg-stone-dark); }
+  .n { margin: 0 0 0.75rem; color: var(--hg-signal); font-size: 0.75rem; }
+  .points h3 { margin: 0 0 0.6rem; font-family: var(--hg-font-mono); font-weight: 500; font-size: 0.9375rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .points p:last-child { margin: 0; color: var(--hg-stone-light); font-size: 0.9375rem; }
+  @media (max-width: 899px) {
+    .top { grid-template-columns: 1fr; }
+    .points { grid-template-columns: 1fr; }
+    .points li, .points li + li { padding: 1.5rem 0; border-left: 0; border-bottom: 1px solid var(--hg-stone-dark); }
+  }
+</style>

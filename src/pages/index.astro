@@ -1,6 +1,110 @@
 ---
+import mark from '../assets/brand/hexguard-mark-signal.svg';
+import HwdojoBlock from '../components/HwdojoBlock.astro';
+import { TOOLS } from '../data/arsenal';
+import { HWDOJO_URL } from '../data/site';
 import Base from '../layouts/Base.astro';
+
+const featured = TOOLS.find((t) => t.featured)!;
 ---
 <Base description="HexGuard Security teaches and researches the security of physical devices. We build HWDOJO, the hardware hacker's workbench, and the open tools that go with it.">
-  <h1 class="visually-hidden">HexGuard Security</h1>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="hg-label tag">HARDWARE · FIRMWARE · PRODUCT SECURITY</p>
+        <h1 class="hg-display">We teach and research the security of physical devices<span class="dot">.</span></h1>
+        <p class="lede">The boards, chips, debug ports and firmware inside everyday products. We build the place to learn how to take them apart, and the tools to do it with.</p>
+        <div class="actions">
+          <a class="btn primary" href={HWDOJO_URL} target="_blank" rel="noopener">Explore HWDOJO <span aria-hidden="true">↗</span></a>
+          <a class="btn" href="/research/">See our research</a>
+        </div>
+      </div>
+      <div class="art" aria-hidden="true">
+        <img src={mark.src} width="400" height="350" alt="" />
+        <p class="coord">0x00 · HEXGUARD</p>
+      </div>
+    </div>
+  </section>
+
+  <HwdojoBlock />
+
+  <section class="section wrap" aria-labelledby="research-heading">
+    <div class="section-head">
+      <p class="hg-label">03 — Research</p>
+      <a class="text-link" href="/research/">All research →</a>
+    </div>
+    <article class="featured">
+      <div>
+        <p class="status">{featured.status} · {featured.progress}</p>
+        <h2 id="research-heading" class="hg-display">{featured.name}</h2>
+        <p class="tagline">{featured.tagline}</p>
+      </div>
+      <ul class="facts">{featured.facts.map((f) => <li>{f}</li>)}</ul>
+      <a class="text-link follow" href={featured.href} target="_blank" rel="noopener">Follow the build on hwdojo.com ↗</a>
+    </article>
+  </section>
+
+  <section class="section about-strip">
+    <div class="wrap about-grid">
+      <p class="hg-label">04 — About</p>
+      <div>
+        <p class="big">HexGuard Security is a small team in Bengaluru. We spent years testing hardware and software for companies; now everything we learned goes into teaching it, and into open tools anyone can study.</p>
+        <a class="text-link" href="/about/">About HexGuard →</a>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--hg-stone-dark); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 3rem; align-items: center; padding-block: clamp(4rem, 11vw, 8.5rem); }
+  .tag { margin: 0 0 1.75rem; color: var(--hg-signal); font-size: 0.8125rem; }
+  h1 { margin: 0; font-size: clamp(3rem, 9vw, 7rem); line-height: 0.9; }
+  .dot { color: var(--hg-signal); }
+  .lede { margin: 2rem 0 0; max-width: 36rem; font-size: 1.0625rem; color: var(--hg-stone-light); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.5rem; }
+  .btn {
+    display: inline-block; padding: 0.95rem 1.3rem; text-decoration: none; font-weight: 500; font-size: 0.8125rem;
+    letter-spacing: 0.16em; text-transform: uppercase; border: 1px solid var(--hg-stone-dark); color: var(--hg-bone);
+  }
+  .btn:hover { border-color: var(--hg-bone); }
+  .btn.primary { background: var(--hg-signal); border-color: var(--hg-signal); color: var(--hg-ink); }
+  .btn.primary:hover { background: var(--hg-bone); border-color: var(--hg-bone); }
+  .art { position: relative; justify-self: center; width: min(100%, 22rem); }
+  .art::before {
+    content: ''; position: absolute; inset: -18%;
+    background-image: linear-gradient(var(--hg-stone-dark) 1px, transparent 1px), linear-gradient(90deg, var(--hg-stone-dark) 1px, transparent 1px);
+    background-size: 2.5rem 2.5rem; opacity: 0.35;
+    mask-image: radial-gradient(circle, #000 35%, transparent 70%);
+  }
+  .art img { position: relative; width: 100%; height: auto; }
+  .coord { position: relative; margin: 1.5rem 0 0; text-align: center; font-size: 0.6875rem; letter-spacing: 0.3em; color: var(--hg-stone-light); }
+
+  .featured {
+    display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2rem 3rem; align-items: start;
+    padding: clamp(1.75rem, 4vw, 3rem); border: 1px solid var(--hg-stone-dark);
+  }
+  .status {
+    display: inline-block; margin: 0 0 1.25rem; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.18em;
+    text-transform: uppercase; padding: 0.3rem 0.55rem; border: 1px solid var(--hg-signal); color: var(--hg-signal);
+  }
+  .featured h2 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 0.95; }
+  .tagline { margin: 1rem 0 0; max-width: 30rem; }
+  .facts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
+  .facts li { padding: 0.7rem 0; border-bottom: 1px solid var(--hg-stone-dark); font-size: 0.875rem; color: var(--hg-stone-light); }
+  .follow { grid-column: 1 / -1; justify-self: start; }
+
+  .about-strip { background: var(--hg-bone); color: var(--hg-ink); }
+  .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 2rem; }
+  .about-strip .hg-label { margin: 0.4rem 0 0; color: var(--hg-stone-dark); font-size: 0.75rem; }
+  .big { margin: 0 0 1.75rem; font-size: clamp(1.25rem, 2.4vw, 1.75rem); line-height: 1.45; max-width: 46rem; }
+  .about-strip .text-link { color: var(--hg-ink); border-bottom-color: var(--hg-ink); }
+  .about-strip .text-link:hover { color: var(--hg-stone-dark); }
+
+  @media (max-width: 899px) {
+    .hero-grid, .featured, .about-grid { grid-template-columns: 1fr; }
+    .art { width: min(60%, 14rem); justify-self: start; order: -1; }
+    .art::before { display: none; }
+    .coord { text-align: left; }
+  }
+</style>

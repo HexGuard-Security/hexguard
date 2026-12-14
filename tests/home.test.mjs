@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readPage } from './helpers.mjs';
+
+const home = () => readPage('/');
+
+test('hero carries the brand tagline label', () => {
+  assert.ok(home().includes('HARDWARE · FIRMWARE · PRODUCT SECURITY'));
+});
+
+test('home has exactly one visible h1 with the headline', () => {
+  const h1s = home().match(/<h1[^>]*>[\s\S]*?<\/h1>/g) ?? [];
+  assert.equal(h1s.length, 1);
+  assert.doesNotMatch(h1s[0], /visually-hidden/);
+  assert.match(h1s[0], /physical devices/i);
+});
+
+test('home shows the HWDOJO endorsed lockup', () => {
+  assert.match(home(), /hwdojo-lockup-horizontal-endorsed/);
+});
+
+test('HWDOJO block shows the stats and CHH', () => {
+  const html = home();
+  for (const s of ['20', '107', 'Paths', 'Lessons', 'Labs', 'Certified Hardware Hacker']) assert.ok(html.includes(s), s);
+});
+
+test('home features SHURIKEN with its progress', () => {
+  const html = home();
+  assert.ok(html.includes('SHURIKEN Mk.I'));
+  assert.ok(html.includes('3 of 11'));
+});
+
+test('home links to research, about and hwdojo.com', () => {
+  const html = home();
+  assert.ok(html.includes('href="/research/"'));
+  assert.ok(html.includes('href="/about/"'));
+  assert.match(html, /href="https:\/\/hwdojo\.com\/?"/);
+});
