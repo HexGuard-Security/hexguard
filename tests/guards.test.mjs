@@ -82,3 +82,10 @@ test('no commit message carries AI attribution', () => {
   assert.doesNotMatch(log, AI_RE);
   assert.doesNotMatch(log, /co-authored-by/i);
 });
+
+test('every email address is shielded from Cloudflare email obfuscation', () => {
+  for (const { name, html } of pages) {
+    const outside = html.replace(/<!--email_off-->[\s\S]*?<!--\/email_off-->/g, '');
+    assert.doesNotMatch(outside, /mailto:|@hwdojo\.com/, `${name} has an email outside <!--email_off-->`);
+  }
+});

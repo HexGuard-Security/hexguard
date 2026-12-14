@@ -1,4 +1,5 @@
 ---
+import EmailOff from '../components/EmailOff.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import { COMPANY, EMAILS } from '../data/site';
 import Base from '../layouts/Base.astro';
@@ -21,7 +22,7 @@ const CHANNELS = [
       {CHANNELS.map(({ label, value, href, note, external }, i) => (
         <li>
           <p class="hg-label n">{String(i + 1).padStart(2, '0')} — {label}</p>
-          <a class="value" href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>{value}{external && <span aria-hidden="true"> ↗</span>}</a>
+          <EmailOff><a class="value" href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>{value}{external && <span aria-hidden="true"> ↗</span>}</a></EmailOff>
           {note && <p class="note">{note}</p>}
         </li>
       ))}

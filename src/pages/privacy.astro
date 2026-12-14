@@ -1,4 +1,5 @@
 ---
+import EmailOff from '../components/EmailOff.astro';
 import { EMAILS } from '../data/site';
 import Base from '../layouts/Base.astro';
 ---
@@ -25,7 +26,7 @@ import Base from '../layouts/Base.astro';
       <h2>HWDOJO</h2>
       <p>HWDOJO has accounts and payments, and its own policy: <a href="https://hwdojo.com/legal/privacy" target="_blank" rel="noopener">hwdojo.com/legal/privacy</a>.</p>
       <h2>Questions</h2>
-      <p>Write to <a href={`mailto:${EMAILS.privacy}`}>{EMAILS.privacy}</a>.</p>
+      <p>Write to <EmailOff><a href={`mailto:${EMAILS.privacy}`}>{EMAILS.privacy}</a></EmailOff>.</p>
     </div>
   </section>
 </Base>

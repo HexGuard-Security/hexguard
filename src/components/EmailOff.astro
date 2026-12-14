@@ -1,0 +1,6 @@
+---
+// Cloudflare (which proxies hexguard.net) rewrites email addresses into a script-decoded
+// form by default. These markers tell it to leave the wrapped HTML alone, so addresses
+// stay readable without JavaScript and the page stays script-free.
+---
+<Fragment set:html="<!--email_off-->" /><slot /><Fragment set:html="<!--/email_off-->" />
