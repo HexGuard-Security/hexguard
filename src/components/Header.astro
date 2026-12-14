@@ -1,0 +1,73 @@
+---
+import lockup from '../assets/brand/hexguard-lockup-horizontal-color-on-dark.svg';
+import { HWDOJO_URL } from '../data/site';
+
+const LINKS = [
+  { href: '/research/', label: 'Research' },
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+];
+const path = Astro.url.pathname;
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a href="/" class="brand" aria-label="HexGuard Security, home">
+      <img src={lockup.src} width="161" height="32" alt="HEXGUARD Security" />
+    </a>
+
+    <nav aria-label="Primary" class="nav-wide">
+      <ul>
+        {LINKS.map(({ href, label }) => (
+          <li><a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a></li>
+        ))}
+        <li><a class="hwdojo" href={HWDOJO_URL} target="_blank" rel="noopener">HWDOJO <span aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+
+    <details class="nav-narrow">
+      <summary aria-label="Menu"><span class="hg-label">Menu</span></summary>
+      <nav aria-label="Primary">
+        <ul>
+          {LINKS.map(({ href, label }) => (
+            <li><a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a></li>
+          ))}
+          <li><a class="hwdojo" href={HWDOJO_URL} target="_blank" rel="noopener">HWDOJO <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header { border-bottom: 1px solid var(--hg-stone-dark); position: relative; z-index: 10; background: var(--hg-ink); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.5rem; }
+  .brand img { height: 32px; width: auto; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .nav-wide ul { display: flex; align-items: center; gap: 2rem; }
+  nav a {
+    font-family: var(--hg-font-mono); font-weight: 500; font-size: 0.8125rem;
+    letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none; color: var(--hg-bone);
+  }
+  nav a:hover, nav a[aria-current='page'] { color: var(--hg-signal); }
+  .hwdojo { border: 1px solid var(--hg-stone-dark); padding: 0.55rem 0.9rem; }
+  .hwdojo:hover { border-color: var(--hg-signal); }
+
+  .nav-narrow { display: none; }
+  .nav-narrow summary {
+    list-style: none; cursor: pointer; padding: 0.55rem 0.9rem; border: 1px solid var(--hg-stone-dark);
+  }
+  .nav-narrow summary::-webkit-details-marker { display: none; }
+  .nav-narrow[open] summary { border-color: var(--hg-signal); color: var(--hg-signal); }
+  .nav-narrow nav {
+    position: absolute; left: 0; right: 0; top: 100%;
+    background: var(--hg-ink); border-bottom: 1px solid var(--hg-stone-dark);
+  }
+  .nav-narrow ul { display: grid; padding: 0.5rem var(--gutter) 1.25rem; }
+  .nav-narrow li a { display: block; padding: 0.9rem 0; border-top: 1px solid var(--hg-stone-dark); }
+  .nav-narrow .hwdojo { border: 0; border-top: 1px solid var(--hg-stone-dark); padding: 0.9rem 0; }
+
+  @media (max-width: 719px) {
+    .nav-wide { display: none; }
+    .nav-narrow { display: block; }
+  }
+</style>

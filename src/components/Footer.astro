@@ -1,0 +1,63 @@
+---
+import mark from '../assets/brand/hexguard-mark-signal.svg';
+import { COMPANY } from '../data/site';
+import SocialLinks from './SocialLinks.astro';
+---
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="company">
+      <img src={mark.src} width="40" height="35" alt="" />
+      <p class="legal-name">{COMPANY.legalName}</p>
+      <p class="meta">CIN {COMPANY.cin}</p>
+      <address class="meta">{COMPANY.address.map((line) => <span>{line}</span>)}</address>
+    </div>
+
+    <nav aria-label="Footer" class="links">
+      <p class="hg-label">Site</p>
+      <ul>
+        <li><a href="/research/">Research</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="https://hwdojo.com" target="_blank" rel="noopener">HWDOJO ↗</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-label="Legal" class="links">
+      <p class="hg-label">Legal</p>
+      <ul>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="wrap bottom">
+    <p class="meta">© 2026 HexGuard Security</p>
+    <SocialLinks />
+  </div>
+</footer>
+
+<style>
+  .site-footer { border-top: 1px solid var(--hg-stone-dark); margin-top: auto; }
+  .grid {
+    display: grid; gap: 2.5rem; padding-block: 3.5rem 2.5rem;
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  }
+  .company img { width: 40px; height: auto; margin-bottom: 1.25rem; }
+  .legal-name { margin: 0 0 0.5rem; font-weight: 500; }
+  .meta { margin: 0; color: var(--hg-stone-light); font-size: 0.8125rem; font-style: normal; }
+  address span { display: block; }
+  .company .meta + .meta { margin-top: 0.5rem; }
+  .links .hg-label { margin: 0 0 1rem; color: var(--hg-stone-light); font-size: 0.75rem; }
+  .links ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+  .links a { text-decoration: none; font-size: 0.875rem; }
+  .links a:hover { color: var(--hg-signal); }
+  .bottom {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+    border-top: 1px solid var(--hg-stone-dark); padding-block: 1.25rem;
+  }
+  @media (max-width: 719px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .company { grid-column: 1 / -1; }
+  }
+</style>
