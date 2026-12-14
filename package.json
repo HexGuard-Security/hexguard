@@ -1,0 +1,20 @@
+{
+  "name": "hexguard-site",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "test": "pnpm build && node --test tests/"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "astro": "7.4.14"
+  }
+}
