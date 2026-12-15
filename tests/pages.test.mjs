@@ -132,7 +132,9 @@ test('contact is a full page: routing, disclosure steps, FAQ, events, press kit 
   const disclosure = html.match(/<ol class="steps"[\s\S]*?<\/ol>/)?.[0] ?? '';
   assert.ok((disclosure.match(/<li\b/g)?.length ?? 0) >= 4, 'disclosure needs at least 4 steps');
   assert.ok((html.match(/<details\b/g)?.length ?? 0) >= 5, 'FAQ needs at least 5 questions');
-  assert.ok(html.includes('href="https://github.com/HexGuard-Security/hexguard-brand"'), 'press kit link');
+  for (const kit of ['hexguard-brand', 'hwdojo-brand', 'hw101-brand']) {
+    assert.ok(html.includes(`href="https://github.com/HexGuard-Security/${kit}"`), `press kit link ${kit}`);
+  }
   assert.ok(html.includes('href="mailto:privacy@hexguard.net"'), 'privacy address');
   assert.match(html, /IST|UTC\+5:30/);
   assert.doesNotMatch(html, /<form\b/);
