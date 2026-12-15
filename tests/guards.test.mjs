@@ -27,17 +27,20 @@ test('no page offers assessment services or mentions AI tooling', () => {
   }
 });
 
-test('only the home page runs a script, loaded from hexguard.net, never inline', () => {
+// The home page and the three pages with hero art each load one script, from a local file.
+const SCRIPTED = ['index.html', 'research/index.html', 'about/index.html', 'contact/index.html'];
+
+test('only the hero pages run a script, loaded from hexguard.net, never inline', () => {
   for (const { name, html } of pages) {
     const tags = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
-    if (name !== 'index.html') {
+    if (!SCRIPTED.includes(name)) {
       assert.equal(tags.length, 0, `${name} has a script`);
       continue;
     }
-    assert.equal(tags.length, 1, 'home should load exactly one script');
+    assert.equal(tags.length, 1, `${name} should load exactly one script`);
     const [tag, body] = tags[0];
-    assert.match(tag, /\ssrc="\/_astro\/[^"]+\.js"/, 'home script must be a local file');
-    assert.equal(body.trim(), '', 'home script must not be inline');
+    assert.match(tag, /\ssrc="\/_astro\/[^"]+\.js"/, `${name}: script must be a local file`);
+    assert.equal(body.trim(), '', `${name}: script must not be inline`);
   }
 });
 
@@ -93,9 +96,17 @@ test('no commit message carries AI attribution', () => {
   assert.doesNotMatch(log, /co-authored-by/i);
 });
 
-test('every email address is shielded from Cloudflare email obfuscation', () => {
+test('no page carries a parseable email address or a mailto link', () => {
   for (const { name, html } of pages) {
-    const outside = html.replace(/<!--email_off-->[\s\S]*?<!--\/email_off-->/g, '');
-    assert.doesNotMatch(outside, /mailto:|@(hwdojo\.com|hexguard\.net)/, `${name} has an email outside <!--email_off-->`);
+    assert.doesNotMatch(html, /mailto:/i, `${name} has a mailto link`);
+    assert.doesNotMatch(html, /[\w.+-]+@[\w-]+\.[\w.]+/, `${name} has a raw email address`);
+    assert.doesNotMatch(html, /email_off/, `${name} still has Cloudflare email_off markers`);
   }
+});
+
+test('addresses are written as name [at] domain', () => {
+  const contact = pages.find((p) => p.name === 'contact/index.html').html;
+  for (const user of ['marketing', 'security']) assert.match(contact, new RegExp(`${user} \\[at\\] hexguard\\.net`));
+  const privacy = pages.find((p) => p.name === 'privacy/index.html').html;
+  assert.match(privacy, /privacy \[at\] hexguard\.net/);
 });

@@ -49,6 +49,10 @@ main { flex: 1; }
 .intro .hg-label { margin: 0 0 1.5rem; color: var(--hg-signal); font-size: 0.8125rem; }
 .intro h1 { margin: 0; font-size: clamp(2.75rem, 8vw, 6rem); line-height: 0.92; max-width: 16ch; }
 .intro .lede { margin: 1.75rem 0 0; max-width: 46rem; font-size: 1.0625rem; color: var(--hg-bone); }
+/* An intro with hero art beside it (HeroArt.astro): text left, scene right; stacked on narrow screens. */
+.intro.has-art { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 3rem; align-items: center; padding-block: clamp(3.5rem, 8vw, 6rem); }
+.intro.has-art h1 { font-size: clamp(2.75rem, 6.2vw, 5.5rem); }
+@media (max-width: 899px) { .intro.has-art { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 
 .section { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .section + .section { border-top: 1px solid var(--hg-stone-dark); }

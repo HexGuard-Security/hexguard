@@ -35,7 +35,8 @@ import { join } from 'node:path';
 import { DIST } from './helpers.mjs';
 
 const main = () => page().match(/<main[\s\S]*<\/main>/)?.[0] ?? '';
-const imgs = () => [...main().matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+// Images in the content; the hero art's fallback logo is decorative (aria-hidden), so it is left out.
+const imgs = () => [...main().replace(/<div class="art"[^>]*aria-hidden="true"[\s\S]*?<\/div>/, '').matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
 
 test('research shows SHURIKEN renders, the board table and the firmware screens', () => {
   const html = page();

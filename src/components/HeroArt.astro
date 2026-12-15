@@ -1,0 +1,51 @@
+---
+// The hero art on inner pages: an interactive canvas scene in the same style as the home
+// page teardown. Research shows a fault-injection capture (src/scripts/glitch.ts), About the
+// mark assembling from blocks (assemble.ts), Contact four routes into a hub (signal.ts).
+// Without JavaScript the plain HexGuard mark shows instead; with reduced motion the scene is
+// drawn once and never animates.
+import mark from '../assets/brand/hexguard-mark-signal.svg';
+
+interface Props {
+  scene: 'glitch' | 'assemble' | 'signal';
+  coord: string;
+}
+const { scene, coord } = Astro.props;
+---
+<div class="art" aria-hidden="true" data-hero={scene}>
+  <img src={mark.src} width="400" height="350" alt="" />
+  <canvas class="scene" width="560" height="480"></canvas>
+  <p class="coord" data-coord>{coord}</p>
+</div>
+
+<script>
+  import { startAssemble } from '../scripts/assemble';
+  import { startGlitch } from '../scripts/glitch';
+  import { startSignal } from '../scripts/signal';
+
+  const SCENES = { glitch: startGlitch, assemble: startAssemble, signal: startSignal };
+  const root = document.querySelector<HTMLElement>('[data-hero]');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = root && SCENES[root.dataset.hero as keyof typeof SCENES];
+  if (root && start) start(root, still);
+</script>
+
+<style>
+  .art { position: relative; justify-self: end; width: min(100%, 34rem); }
+  .art::before {
+    content: ''; position: absolute; inset: -6%;
+    background-image: linear-gradient(var(--hg-stone-dark) 1px, transparent 1px), linear-gradient(90deg, var(--hg-stone-dark) 1px, transparent 1px);
+    background-size: 2.5rem 2.5rem; opacity: 0.3;
+    mask-image: radial-gradient(circle at 50% 55%, #000 30%, transparent 68%);
+  }
+  img { position: relative; display: block; width: 52%; height: auto; margin: 10% auto; }
+  canvas { position: relative; display: none; width: 100%; height: auto; aspect-ratio: 560 / 480; cursor: grab; touch-action: pan-y; }
+  canvas:active { cursor: grabbing; }
+  .is-live img { display: none; }
+  .is-live canvas { display: block; }
+  .coord { position: relative; margin: 0.75rem 0 0; text-align: center; font-size: 0.6875rem; letter-spacing: 0.3em; color: var(--hg-stone-light); }
+  @media (max-width: 899px) {
+    .art { width: 100%; max-width: 30rem; justify-self: center; margin-top: 2.5rem; }
+    .art::before { display: none; }
+  }
+</style>

@@ -10,6 +10,9 @@ export const EMAILS = {
   privacy: 'privacy@hexguard.net',
 } as const;
 
+/** Write an address as "name [at] domain", so no page carries one that scrapers can parse. */
+export const spell = (address: string) => address.replace('@', ' [at] ');
+
 export const HWDOJO_URL = 'https://hwdojo.com';
 
 export type Social = { name: 'X' | 'LinkedIn' | 'GitHub' | 'Facebook' | 'Instagram' | 'YouTube'; href: string };

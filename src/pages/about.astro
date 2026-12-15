@@ -1,20 +1,24 @@
 ---
+import HeroArt from '../components/HeroArt.astro';
 import { COMPANY } from '../data/site';
 import { PROFILES, TEAM } from '../data/team';
 import Base from '../layouts/Base.astro';
 ---
 <Base title="About" description="HexGuard Security makes hardware security learnable by anyone with a browser, and builds the open tools that go with it. Meet the team behind HWDOJO.">
-  <section class="intro wrap">
-    <p class="hg-label">01 — About</p>
-    <h1 class="hg-display">Hardware security, made learnable</h1>
-    <p class="lede">Our mission is to make hardware security learnable by anyone with a browser, and to build the open tools that go with it.</p>
+  <section class="intro has-art wrap">
+    <div>
+      <p class="hg-label">01 — About</p>
+      <h1 class="hg-display">Hardware security, made learnable</h1>
+      <p class="lede">Our mission is to make hardware security learnable by anyone with a browser, and to build the open tools that go with it.</p>
+    </div>
+    <HeroArt scene="assemble" coord="SINCE 2020 · TAP TO SCATTER" />
   </section>
 
   <section class="section wrap story">
     <p class="hg-label">02 — Story</p>
     <div class="prose">
       <p class="big">HexGuard began in 2020 doing hardware and software security work for companies, and now puts everything it learned into education and research.</p>
-      <p>That work happens in two places. <a href="https://hwdojo.com" target="_blank" rel="noopener">HWDOJO</a> is where people learn: structured Paths, and hands-on Labs on an emulated board running real firmware. Our <a href="/research/">research</a> is the hardware we design for that bench, published openly in the HWDOJO Arsenal.</p>
+      <p>That work happens in two places. <a href="https://hwdojo.com" target="_blank" rel="noopener">HWDOJO</a> is where people learn: structured Paths, and hands-on Labs on an emulated board running real firmware. Our <a href="/research/">research</a>, here on hexguard.net, is where we build: open hardware for that bench, starting with SHURIKEN Mk.I, and open-source tools like Farsight and Magnetite, with every design published on <a href="https://github.com/HexGuard-Security" target="_blank" rel="noopener">GitHub</a> and in the HWDOJO Arsenal.</p>
     </div>
   </section>
 

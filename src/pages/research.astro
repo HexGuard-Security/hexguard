@@ -1,4 +1,5 @@
 ---
+import HeroArt from '../components/HeroArt.astro';
 import ToolCard from '../components/ToolCard.astro';
 import { TOOLS } from '../data/arsenal';
 import { OPEN_SOURCE, SHURIKEN, TARGETS } from '../data/research';
@@ -11,7 +12,8 @@ const done = SHURIKEN.steps.filter(([, d]) => d).length;
 const ext = { target: '_blank', rel: 'noopener' };
 ---
 <Base title="Research" description="HexGuard designs open hardware for learning and research: SHURIKEN Mk.I, a fault-injection glitcher, the Dojo Probe and practice target boards, published in HWDOJO's Arsenal, plus open-source tools like Farsight and Magnetite.">
-  <section class="intro wrap">
+  <section class="intro has-art wrap">
+    <div>
     <p class="hg-label">01 — Research</p>
     <h1 class="hg-display">Open tools for hardware security research</h1>
     <p class="lede">We design hardware for the HWDOJO bench: a radio multi-tool, a probe, a glitcher and real practice boards. Every design is published, down to the pin map, alongside open-source software and guides.</p>
@@ -21,6 +23,8 @@ const ext = { target: '_blank', rel: 'noopener' };
       <a href="#targets">Practice targets</a>
       <a href="#open-source">Open source</a>
     </nav>
+    </div>
+    <HeroArt scene="glitch" coord="FAULT INJECTION · TAP TO FIRE" />
   </section>
 
   <!-- SHURIKEN -->

@@ -1,6 +1,6 @@
 ---
-import EmailOff from '../components/EmailOff.astro';
-import { COMPANY, EMAILS, HWDOJO_URL, SOCIALS } from '../data/site';
+import HeroArt from '../components/HeroArt.astro';
+import { COMPANY, EMAILS, HWDOJO_URL, SOCIALS, spell } from '../data/site';
 import Base from '../layouts/Base.astro';
 
 const ext = { target: '_blank', rel: 'noopener' };
@@ -49,7 +49,8 @@ const handle = (href: string) => {
 };
 ---
 <Base title="Contact" description="Contact HexGuard Security: partnerships, events and press, security reports, privacy questions and HWDOJO learner support, plus our press kit and office details.">
-  <section class="intro wrap">
+  <section class="intro has-art wrap">
+    <div>
     <p class="hg-label">01 — Contact</p>
     <h1 class="hg-display">Get in touch</h1>
     <p class="lede">We read everything. Email is the fastest way to reach us. Pick the address that fits, and your message lands with the right person.</p>
@@ -61,6 +62,8 @@ const handle = (href: string) => {
       <a href="#press">Press kit</a>
       <a href="#office">Office</a>
     </nav>
+    </div>
+    <HeroArt scene="signal" coord="FOUR WAYS IN · TAP TO PING" />
   </section>
 
   <!-- Routes -->
@@ -74,7 +77,7 @@ const handle = (href: string) => {
         <li>
           <p class="hg-label n">{String(i + 1).padStart(2, '0')} — {r.label}</p>
           {r.email
-            ? <EmailOff><a class="value" href={`mailto:${r.email}`}>{r.email}</a></EmailOff>
+            ? <span class="value">{spell(r.email)}</span>
             : <a class="value" href={r.link!.href} {...ext}>{r.link!.label}<span aria-hidden="true"> ↗</span></a>}
           <p class="note">{r.text}</p>
           {r.more && <a class="more" href={r.more.href}>{r.more.label} →</a>}
@@ -92,7 +95,7 @@ const handle = (href: string) => {
     <div class="split">
       <div class="sec-intro">
         <p class="big">Found a security issue in hexguard.net, HWDOJO or one of our open-source projects? Tell us privately first.</p>
-        <EmailOff><a class="value small-value" href={`mailto:${EMAILS.security}`}>{EMAILS.security}</a></EmailOff>
+        <span class="value small-value">{spell(EMAILS.security)}</span>
         <div class="avoid">
           <p class="hg-label n">Please don’t</p>
           <ul>{AVOID.map((a) => <li>{a}</li>)}</ul>
@@ -130,7 +133,7 @@ const handle = (href: string) => {
       </details>
       <details>
         <summary>Can you speak at our event, or run a workshop or village?</summary>
-        <p>Write to <EmailOff><a href={`mailto:${EMAILS.press}`}>{EMAILS.press}</a></EmailOff> with the event, the dates and who will be there. Past talks are listed on <a href="/team/adlin-seedon-dsouza/">Adlin’s page</a>, and we help run <a href="https://hw101.me" {...ext}>HW101</a>, the Hardware Hacking Village at Seasides.</p>
+        <p>Write to {spell(EMAILS.press)} with the event, the dates and who will be there. Past talks are listed on <a href="/team/adlin-seedon-dsouza/">Adlin’s page</a>, and we help run <a href="https://hw101.me" {...ext}>HW101</a>, the Hardware Hacking Village at Seasides.</p>
       </details>
       <details>
         <summary>When can I buy SHURIKEN Mk.I?</summary>
@@ -156,7 +159,7 @@ const handle = (href: string) => {
     <div class="split">
       <div>
         <p class="big">Our team shows its tools at security conferences and helps run hands-on hardware villages.</p>
-        <p class="note">Want us at yours? <EmailOff><a href={`mailto:${EMAILS.press}`}>{EMAILS.press}</a></EmailOff></p>
+        <p class="note">Want us at yours? {spell(EMAILS.press)}</p>
       </div>
       <ul class="events">
         {EVENTS.map(([name, where, tag]) => (
@@ -185,7 +188,7 @@ const handle = (href: string) => {
           <div><dt>Started</dt><dd>2020, Bengaluru</dd></div>
           <div><dt>Product</dt><dd>HWDOJO</dd></div>
           <div><dt>Research</dt><dd>The HWDOJO Arsenal</dd></div>
-          <div><dt>Press</dt><dd><EmailOff><a href={`mailto:${EMAILS.press}`}>{EMAILS.press}</a></EmailOff></dd></div>
+          <div><dt>Press</dt><dd>{spell(EMAILS.press)}</dd></div>
         </dl>
       </div>
       <div class="kits">
@@ -273,7 +276,7 @@ const handle = (href: string) => {
     font-family: var(--hg-font-display); font-weight: 800; font-stretch: 75%; text-transform: uppercase;
     font-size: clamp(1.5rem, 3.6vw, 2.5rem); line-height: 1.05; text-decoration: none; overflow-wrap: anywhere; color: var(--hg-bone);
   }
-  .value:hover { color: var(--hg-signal); }
+  a.value:hover { color: var(--hg-signal); }
   .small-value { font-size: clamp(1.25rem, 2.6vw, 1.875rem); color: var(--hg-signal); }
 
   .routes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--hg-stone-dark); border-left: 1px solid var(--hg-stone-dark); }

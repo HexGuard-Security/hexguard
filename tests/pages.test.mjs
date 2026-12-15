@@ -27,10 +27,10 @@ test('about has the approved history line and the CIN', () => {
   assert.ok(html.includes(CIN));
 });
 
-test('contact has mailto links, learner support link, CIN and no form', () => {
+test('contact lists its addresses, the learner support link, CIN and no form', () => {
   const html = readPage('/contact/');
-  assert.ok(html.includes('href="mailto:marketing@hexguard.net"'));
-  assert.ok(html.includes('href="mailto:security@hexguard.net"'));
+  assert.ok(html.includes('marketing [at] hexguard.net'));
+  assert.ok(html.includes('security [at] hexguard.net'));
   assert.ok(html.includes('https://hwdojo.com/contact'));
   assert.ok(html.includes(CIN));
   assert.doesNotMatch(html, /<form/);
@@ -38,7 +38,7 @@ test('contact has mailto links, learner support link, CIN and no form', () => {
 
 test('privacy names the privacy address and HWDOJO policy', () => {
   const html = readPage('/privacy/');
-  assert.ok(html.includes('privacy@hexguard.net'));
+  assert.ok(html.includes('privacy [at] hexguard.net'));
   assert.ok(html.includes('https://hwdojo.com/legal/privacy'));
 });
 
@@ -135,7 +135,7 @@ test('contact is a full page: routing, disclosure steps, FAQ, events, press kit 
   for (const kit of ['hexguard-brand', 'hwdojo-brand', 'hw101-brand']) {
     assert.ok(html.includes(`href="https://github.com/HexGuard-Security/${kit}"`), `press kit link ${kit}`);
   }
-  assert.ok(html.includes('href="mailto:privacy@hexguard.net"'), 'privacy address');
+  assert.ok(html.includes('privacy [at] hexguard.net'), 'privacy address');
   assert.match(html, /IST|UTC\+5:30/);
   assert.doesNotMatch(html, /<form\b/);
 });

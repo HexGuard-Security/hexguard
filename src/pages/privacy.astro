@@ -1,6 +1,5 @@
 ---
-import EmailOff from '../components/EmailOff.astro';
-import { EMAILS } from '../data/site';
+import { EMAILS, spell } from '../data/site';
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Privacy" description="hexguard.net sets no cookies, runs no analytics, loads nothing from third parties and has no forms.">
@@ -26,7 +25,7 @@ import Base from '../layouts/Base.astro';
       <h2>HWDOJO</h2>
       <p>HWDOJO has accounts and payments, and its own policy: <a href="https://hwdojo.com/legal/privacy" target="_blank" rel="noopener">hwdojo.com/legal/privacy</a>.</p>
       <h2>Questions</h2>
-      <p>Write to <EmailOff><a href={`mailto:${EMAILS.privacy}`}>{EMAILS.privacy}</a></EmailOff>.</p>
+      <p>Write to {spell(EMAILS.privacy)}.</p>
     </div>
   </section>
 </Base>
