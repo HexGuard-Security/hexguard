@@ -1,0 +1,7 @@
+/* Styles shared by the /research/<project>/ pages. */
+.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
+.rows li { padding: 1.25rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
+.rows p { margin: 0.35rem 0 0; color: var(--hg-stone-light); max-width: 48rem; }
+.rows .row-name { margin: 0; font-weight: 500; color: var(--hg-bone); }
+.prose code { font-family: var(--hg-font-mono); font-size: 0.875em; color: var(--hg-bone); }
+.prose strong { font-weight: 500; }
