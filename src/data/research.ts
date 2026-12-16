@@ -90,6 +90,7 @@ export const TARGETS = [
 export interface OpenProject {
   name: string;
   repo: string;
+  page: string;
   tagline: string;
   points: string[];
   status: string;
@@ -100,6 +101,7 @@ export interface OpenProject {
 export const OPEN_SOURCE: OpenProject[] = [
   {
     name: 'Farsight',
+    page: '/research/farsight/',
     repo: 'https://github.com/seedon198/Farsight',
     tagline: 'A fast, modular reconnaissance and threat-intelligence framework, for the command line and the browser. Works with or without API keys.',
     points: [
@@ -113,6 +115,7 @@ export const OPEN_SOURCE: OpenProject[] = [
   },
   {
     name: 'Magnetite',
+    page: '/research/magnetite/',
     repo: 'https://github.com/seedon198/magnetite',
     tagline: 'A hardened, capability-based x86-64 microkernel, written from scratch in Rust.',
     points: [
@@ -125,6 +128,7 @@ export const OPEN_SOURCE: OpenProject[] = [
   },
   {
     name: 'Hardware Hacking Starter Pack',
+    page: '/research/hardware-hacking-starter-pack/',
     repo: 'https://github.com/seedon198/Hardware-Hacking-Starter-Pack',
     tagline: 'A free guide to hardware security, from first principles to advanced techniques.',
     points: [
@@ -136,6 +140,7 @@ export const OPEN_SOURCE: OpenProject[] = [
   },
   {
     name: 'DroneSec Resources',
+    page: '/research/dronesec-resources/',
     repo: 'https://github.com/seedon198/DroneSec-Resources',
     tagline: 'A curated collection of resources for learning drone and UAV security.',
     points: [

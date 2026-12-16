@@ -1,0 +1,224 @@
+---
+// Source: https://github.com/seedon198/Farsight (README.md, CHANGELOG.md, farsight/modules). Content taken 2026-12-16.
+// Re-check this page against the repo when a new release ships.
+import CodeBlock from '../../components/CodeBlock.astro';
+import ProjectIntro from '../../components/ProjectIntro.astro';
+import Base from '../../layouts/Base.astro';
+
+const REPO = 'https://github.com/seedon198/Farsight';
+const IMG = '/images/research';
+const ext = { target: '_blank', rel: 'noopener' };
+
+const TALKS = [
+  {
+    event: 'Black Hat SecTor 2025, Arsenal',
+    where: 'Toronto · 1–2 October 2025',
+    title: 'CLI-Based Recon and Threat Intelligence Framework',
+    href: 'https://www.blackhat.com/sector/2025/arsenal/schedule/index.html#farsight-cli-based-recon-and-threat-intelligence-framework-47707',
+  },
+  {
+    event: 'DEF CON 34, AppSec Village',
+    where: 'Las Vegas · 6–9 August 2026',
+    title: 'Farsight: Turning OSINT into Actionable Attack Surface Intelligence',
+    href: 'https://www.appsecvillage.com/events/dc-2026/farsight-turning-osint-into-actionable-attack-surface-intelligence-1206456',
+  },
+];
+
+const MODULES = [
+  ['Organisation discovery', 'Starts from a domain and finds what else the organisation owns: WHOIS records, certificate transparency, passive DNS, related domains, and acquisitions from Wikidata and the news.'],
+  ['Recon and asset discovery', 'Enumerates DNS records and subdomains, scans ports on every subdomain found, and checks SPF and DMARC. Port discovery can use masscan, with an async scanner as the fallback.'],
+  ['Extended attack surface', 'Finds assets that have no certificate with a matching name: netblocks by ASN, AWS, Azure and GCP addresses tagged by their published ranges, and exposed storage buckets.'],
+  ['Threat intelligence', 'Looks for leaks, exposed credentials and dark web mentions of the target, and checks the reputation of its email domains.'],
+  ['Typosquatting detection', 'Builds look-alike domains, checks which are live, compares their content with the real site and scores the risk.'],
+  ['News monitoring', 'Tracks news about the target across several sources and scores each item for relevance.'],
+  ['Reporting', 'Writes the results as Markdown or PDF, with an executive summary on top.'],
+];
+
+const KEYLESS = [
+  'Certificate transparency and passive DNS',
+  'Related domains, WHOIS and acquisitions through Wikidata',
+  'ASN and netblock discovery',
+  'AWS, Azure and GCP address tagging',
+];
+
+const KEYS = [
+  ['Host and service search', 'Shodan, Censys, FullHunt, Netlas, ZoomEye, Onyphe'],
+  ['Subdomains and domains', 'SecurityTrails, VirusTotal'],
+  ['Leaks and dark web', 'IntelX, LeakPeek'],
+  ['Acquisitions and storage buckets', 'Crunchbase, GrayHatWarfare'],
+];
+
+const SHOTS = [
+  ['scan', 960, 391, 'The Farsight web interface: a scan form for a domain, with live module progress and stat tiles.', 'Start a scan and watch each module report progress.'],
+  ['graph', 960, 468, 'The Farsight web interface showing an attack-surface graph of a domain and the assets linked to it.', 'The attack-surface graph.'],
+  ['typosquat', 960, 457, 'The Farsight web interface showing a grid of look-alike domains with a risk score for each.', 'The typosquat watch grid.'],
+  ['report', 960, 580, 'The Farsight web interface showing a finished report in the browser, with Markdown and PDF download.', 'The report, with Markdown and PDF download.'],
+] as const;
+
+const RELEASES = [
+  'The first release on PyPI, as farsight-recon.',
+  'A local web UI with live scan progress, an attack-surface graph, a typosquat panel and an in-browser report.',
+  'An offline demo mode that replays a saved scan with no network calls.',
+  'Port discovery backed by masscan.',
+  'Tests now run on Windows in CI, and Windows crashes in report writing are fixed.',
+  'Dependency security fixes: 36 advisories patched.',
+];
+
+const INSTALL = 'pip install farsight-recon';
+const SCANS = `# Basic scan: organisation discovery and recon
+farsight scan example.com
+
+# Every module, with verbose output
+farsight scan example.com --all --verbose
+
+# Chosen modules, with a PDF report
+farsight scan example.com -m org -m threat --output report.pdf
+
+# Add ASN, netblock, cloud and bucket discovery
+farsight scan example.com --attack-surface --verbose`;
+const WEB = `pip install -r requirements-web.txt
+python -m farsight web`;
+---
+<Base title="Farsight" description="Farsight is an open-source recon and threat-intelligence framework in Python. It turns public information about a domain into a picture of its attack surface. Works with or without API keys.">
+  <ProjectIntro
+    name="Farsight"
+    tagline="A fast, modular recon and threat-intelligence framework for the command line and the browser. It turns public information about a domain into a picture of its attack surface, and works with or without API keys."
+    facts={[
+      ['Kind', 'Recon and threat-intelligence framework'],
+      ['Language', 'Python 3.10+'],
+      ['Licence', 'MIT'],
+      ['Latest release', 'v2.0.0, 16 July 2026'],
+    ]}
+    repo={REPO}
+    links={[
+      { label: 'farsight.click/docs', href: 'https://farsight.click/docs/' },
+      { label: 'PyPI', href: 'https://pypi.org/project/farsight-recon/' },
+    ]}
+  />
+
+  <section class="section wrap" aria-labelledby="talks-heading">
+    <div class="section-head">
+      <h2 id="talks-heading" class="hg-display">Talks</h2>
+      <p class="hg-label">02 — Where it was shown</p>
+    </div>
+    <ul class="rows">
+      {TALKS.map((t) => (
+        <li>
+          <p class="event">{t.event} <span class="where">· {t.where}</span></p>
+          <a class="row-title" href={t.href} {...ext}>{t.title} <span aria-hidden="true">↗</span></a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="finds-heading">
+    <div class="section-head">
+      <h2 id="finds-heading" class="hg-display">What it finds</h2>
+      <p class="hg-label">03 — Seven modules</p>
+    </div>
+    <ul class="rows">
+      {MODULES.map(([name, text]) => (
+        <li>
+          <p class="row-name">{name}</p>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="keys-heading">
+    <div class="section-head">
+      <h2 id="keys-heading" class="hg-display">Works without API keys</h2>
+      <p class="hg-label">04 — Keys are optional</p>
+    </div>
+    <div class="two">
+      <div class="prose">
+        <p>Farsight needs no setup. These run with no key at all:</p>
+        <ul>{KEYLESS.map((k) => <li>{k}</li>)}</ul>
+      </div>
+      <div class="prose">
+        <p>Each key you add unlocks deeper results from that source. Keys are set as <code>FARSIGHT_*_API_KEY</code> environment variables or in a <code>.env</code> file.</p>
+        <ul>{KEYS.map(([what, who]) => <li><strong>{what}:</strong> {who}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="web-heading">
+    <div class="section-head">
+      <h2 id="web-heading" class="hg-display">Web UI</h2>
+      <p class="hg-label">05 — In the browser</p>
+    </div>
+    <div class="prose">
+      <p>A local web UI wraps the same modules with live progress, stat tiles, a graph, a typosquat panel and an in-browser report. It opens at <code>http://127.0.0.1:8000</code>.</p>
+      <p>It binds to 127.0.0.1 only and has no authentication. Do not expose it beyond your own machine.</p>
+    </div>
+    <CodeBlock label="Start the web UI" code={WEB} />
+    <div class="shots">
+      {SHOTS.map(([id, w, h, alt, cap]) => (
+        <figure>
+          <img src={`${IMG}/farsight-${id}-960.webp`} width={w} height={h} alt={alt} loading="lazy" />
+          <figcaption>{cap}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="start-heading">
+    <div class="section-head">
+      <h2 id="start-heading" class="hg-display">Get started</h2>
+      <p class="hg-label">06 — Install and run</p>
+    </div>
+    <div class="prose">
+      <p>The package is named farsight-recon on PyPI, because the name farsight was taken. It installs the same <code>farsight</code> command. It needs Python 3.10 or newer.</p>
+    </div>
+    <CodeBlock label="Install" code={INSTALL} />
+    <CodeBlock label="Example scans" code={SCANS} />
+    <div class="prose">
+      <p>Run <code>farsight scan --help</code> for every option. The full documentation, with the architecture and module internals, is at <a href="https://farsight.click/docs/" {...ext}>farsight.click/docs</a>.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="releases-heading">
+    <div class="section-head">
+      <h2 id="releases-heading" class="hg-display">Releases</h2>
+      <p class="hg-label">07 — Latest</p>
+    </div>
+    <div class="prose">
+      <h3 class="release">v2.0.0 · 16 July 2026</h3>
+      <ul>{RELEASES.map((r) => <li>{r}</li>)}</ul>
+      <p>The full list is in the <a href={`${REPO}/blob/main/CHANGELOG.md`} {...ext}>changelog</a>.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="use-heading">
+    <div class="section-head">
+      <h2 id="use-heading" class="hg-display">Use it responsibly</h2>
+      <p class="hg-label">08 — Before you scan</p>
+    </div>
+    <div class="prose">
+      <p>Only scan domains and networks you own or have permission to test.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
+  .rows li { padding: 1.25rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
+  .rows p { margin: 0.35rem 0 0; color: var(--hg-stone-light); max-width: 48rem; }
+  .rows .event { margin: 0 0 0.35rem; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-bone); }
+  .rows .where { color: var(--hg-stone-light); }
+  .rows .row-name { margin: 0; font-weight: 500; color: var(--hg-bone); }
+  .row-title { font-weight: 500; text-decoration: none; color: var(--hg-bone); }
+  .row-title:hover { color: var(--hg-signal); }
+  .row-title span { color: var(--hg-signal); }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; }
+  .prose code { font-family: var(--hg-font-mono); font-size: 0.875em; color: var(--hg-bone); }
+  .prose strong { font-weight: 500; }
+  .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+  .shots figure { margin: 0; border: 1px solid var(--hg-stone-dark); background: var(--hg-ink); }
+  .shots img { display: block; width: 100%; height: auto; }
+  .shots figcaption { padding: 0.6rem 1rem; font-size: 0.8125rem; color: var(--hg-stone-light); }
+  .release { margin: 0 0 0.5rem; font-family: var(--hg-font-mono); font-weight: 500; font-size: 0.875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-signal); }
+  @media (max-width: 719px) {
+    .two, .shots { grid-template-columns: 1fr; }
+  }
+</style>

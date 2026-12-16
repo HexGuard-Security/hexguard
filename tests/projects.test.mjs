@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { DIST, readPage } from './helpers.mjs';
+
+const decode = (html) => html.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&amp;/g, '&');
+
+// Each project page adds one entry here.
+const PAGES = [
+  { route: '/research/farsight/', repo: 'https://github.com/seedon198/Farsight', file: 'src/pages/research/farsight.astro' },
+  // Later tasks add magnetite, hardware-hacking-starter-pack and dronesec-resources.
+];
+
+for (const p of PAGES) {
+  test(`${p.route} has one h1, its repo, the maintainer and a way back`, () => {
+    const html = readPage(p.route);
+    assert.equal(html.match(/<h1\b/g)?.length, 1);
+    assert.ok(html.includes(`href="${p.repo}"`));
+    assert.ok(html.includes('href="/team/adlin-seedon-dsouza/"'));
+    assert.ok(html.includes('href="/research/#open-source"'));
+  });
+
+  test(`${p.route} is linked from the Research page`, { todo: 'linked in Task 5' }, () => {
+    assert.ok(readPage('/research/').includes(`href="${p.route}"`));
+  });
+
+  test(`${p.route} images are local with alt text and a size`, () => {
+    const all = readPage(p.route).match(/<img\b[^>]*>/g) ?? [];
+    for (const tag of all) assert.match(tag, /\ssrc="\/(images|_astro)\//, tag);
+    const imgs = all.filter((t) => t.includes('src="/images/')); // the layout's own marks are decorative
+    assert.ok(imgs.length > 0, 'no content images');
+    for (const tag of imgs) {
+      assert.match(tag, /\salt="[^"]+"/, tag);
+      assert.match(tag, /\swidth="\d+"/, tag);
+      assert.match(tag, /\sheight="\d+"/, tag);
+    }
+  });
+
+  test(`${p.route} source names its repo and when the content was taken`, () => {
+    const src = readFileSync(p.file, 'utf8').slice(0, 600);
+    assert.ok(src.includes(p.repo) && src.includes('2026-12-16'));
+  });
+}
+
+test('code blocks scroll inside themselves', () => {
+  const dir = join(DIST, '_astro');
+  const css = readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(dir, f), 'utf8'));
+  css.push(readPage('/research/farsight/'));
+  assert.ok(css.some((c) => /\.code[^{}]*\spre[^{}]*\{[^}]*overflow-x:\s*auto/.test(c)), 'no overflow-x: auto rule for .code pre');
+});
+
+test('farsight page covers talks, install, web UI and responsible use', () => {
+  const html = decode(readPage('/research/farsight/'));
+  for (const s of ['SecTor 2025', 'DEF CON 34', 'pip install farsight-recon', 'farsight scan', 'v2.0.0', '127.0.0.1',
+    'Only scan domains and networks you own or have permission to test.']) assert.ok(html.includes(s), s);
+  for (const img of ['farsight-scan-960', 'farsight-graph-960', 'farsight-typosquat-960', 'farsight-report-960']) assert.ok(html.includes(img), img);
+  assert.ok(html.includes('href="https://farsight.click/docs/"'));
+});
