@@ -24,7 +24,7 @@ for (const p of PAGES) {
     assert.ok(html.includes('href="/research/#open-source"'));
   });
 
-  test(`${p.route} is linked from the Research page`, { todo: 'linked in Task 5' }, () => {
+  test(`${p.route} is linked from the Research page`, () => {
     assert.ok(readPage('/research/').includes(`href="${p.route}"`));
   });
 
@@ -85,4 +85,9 @@ test('dronesec page covers the learning path, topics and the legal note', () => 
   const html = decode(readPage('/research/dronesec-resources/'));
   for (const s of ['Weeks 1–4', 'Weeks 5–12', 'Weeks 13–24', 'Weeks 25+', 'MAVLink', 'SDR', 'Firmware', 'CTF']) assert.ok(html.includes(s), s);
   assert.match(html, /legal/i);
+});
+
+test("Adlin's profile links to the four project pages", () => {
+  const html = readPage('/team/adlin-seedon-dsouza/');
+  for (const p of PAGES) assert.ok(html.includes(`href="${p.route}"`), p.route);
 });

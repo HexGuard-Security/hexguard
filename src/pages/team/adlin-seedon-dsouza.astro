@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import '../../styles/project.css';
 
 const FOCUS = [
   'Hardware security research',
@@ -16,21 +17,25 @@ const PROJECTS = [
   },
   {
     name: 'Hardware Hacking Starter Pack',
+    page: '/research/hardware-hacking-starter-pack/',
     text: 'A guide to IoT and embedded security for beginners: UART and SPI analysis, and hardware reverse engineering.',
     href: 'https://github.com/seedon198/Hardware-Hacking-Starter-Pack',
   },
   {
     name: 'Farsight',
+    page: '/research/farsight/',
     text: 'An open-source reconnaissance and threat-intelligence framework that turns public information into a picture of an attack surface.',
     href: 'https://github.com/seedon198/Farsight',
   },
   {
     name: 'Magnetite',
+    page: '/research/magnetite/',
     text: 'A hardened, capability-based x86-64 microkernel written in Rust.',
     href: 'https://github.com/seedon198/magnetite',
   },
   {
     name: 'DroneSec Resources',
+    page: '/research/dronesec-resources/',
     text: 'A curated collection of drone security resources.',
     href: 'https://github.com/seedon198/DroneSec-Resources',
   },
@@ -127,7 +132,9 @@ const ELSEWHERE = [
     <ul class="rows">
       {PROJECTS.map((p) => (
         <li>
-          <a class="row-title" href={p.href} target="_blank" rel="noopener">{p.name} <span aria-hidden="true">↗</span></a>
+          {p.page
+            ? <a class="row-title" href={p.page}>{p.name} <span aria-hidden="true">→</span></a>
+            : <a class="row-title" href={p.href} target="_blank" rel="noopener">{p.name} <span aria-hidden="true">↗</span></a>}
           <p>{p.text}</p>
         </li>
       ))}
@@ -190,9 +197,6 @@ const ELSEWHERE = [
     margin: 0; padding: 0.4rem 0.75rem; border: 1px solid var(--hg-stone-dark);
     font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hg-stone-light);
   }
-  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
-  .rows li { padding: 1.25rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
-  .rows p { margin: 0.35rem 0 0; color: var(--hg-stone-light); max-width: 48rem; }
   .row-title { font-weight: 500; text-decoration: none; color: var(--hg-bone); }
   .row-title:hover { color: var(--hg-signal); }
   .row-title span { color: var(--hg-signal); }
