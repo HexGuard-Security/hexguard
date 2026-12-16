@@ -90,3 +90,11 @@ test("Adlin's profile links to the four project pages", () => {
   const html = readPage('/team/adlin-seedon-dsouza/');
   for (const p of PAGES) assert.ok(html.includes(`href="${p.route}"`), p.route);
 });
+
+test("the Farsight page and Adlin's profile list the same Farsight talks", () => {
+  // Title and link of every talk row that names Farsight, in page order.
+  const talks = (route) => [...decode(readPage(route)).matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>\s*(Farsight: [^<]+?)\s*</g)].map(([, href, title]) => `${title} | ${href}`);
+  const onPage = talks('/research/farsight/');
+  assert.ok(onPage.length >= 3, `only ${onPage.length} talks found`);
+  assert.deepEqual(talks('/team/adlin-seedon-dsouza/'), onPage);
+});
