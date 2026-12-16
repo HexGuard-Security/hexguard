@@ -1,0 +1,155 @@
+---
+// Source: https://github.com/seedon198/Hardware-Hacking-Starter-Pack (README.md, sections/). Content taken 2026-12-16.
+// Re-check this page against the repo when chapters are added or renamed.
+import ProjectIntro from '../../components/ProjectIntro.astro';
+import Base from '../../layouts/Base.astro';
+import { SECTIONS } from '../../data/starter-pack';
+import '../../styles/project.css';
+
+const REPO = 'https://github.com/seedon198/Hardware-Hacking-Starter-Pack';
+const SITE = 'https://hw101.me/Hardware-Hacking-Starter-Pack/';
+const ext = { target: '_blank', rel: 'noopener' };
+
+const AUDIENCE = [
+  ['Security people moving into hardware', 'Software and network security skills carry over. The guide fills in the electronics and the physical side.'],
+  ['Electronics people curious about security', 'Engineers and makers who want to see their boards the way an attacker would, and build them better.'],
+  ['Students', 'A route from first principles to advanced topics, for anyone aiming at a career in security research.'],
+] as const;
+
+const FEATURES = [
+  ['Progress tracking', 'Mark chapters as done and see how far through the guide you are.'],
+  ['Difficulty filters', 'Show only beginner, intermediate or advanced chapters.'],
+  ['Bookmarks', 'Save the chapters to come back to.'],
+  ['Search', 'Full-text search across every chapter.'],
+  ['Learning paths', 'Curated routes through the chapters, for beginners, electronics engineers and software security people.'],
+] as const;
+
+const NUMBERS = [
+  ['9', 'sections'],
+  ['57', 'chapters'],
+  ['220,000', 'words, roughly'],
+] as const;
+
+const BLOB = `${REPO}/blob/main`;
+---
+<Base title="Hardware Hacking Starter Pack" description="A free, open-source guide to hardware security: 9 sections and 57 chapters, from basic electronics to side-channel attacks. Read it on GitHub or in the interactive version on hw101.me.">
+  <ProjectIntro
+    name="Hardware Hacking Starter Pack"
+    tagline="A free guide to hardware security, from basic electronics to advanced attacks and defences. Nine sections, 57 chapters, beginner to advanced."
+    facts={[
+      ['Kind', 'Guide'],
+      ['Format', 'Markdown, plus an interactive web version'],
+      ['Licence', 'MIT'],
+      ['Size', '9 sections · 57 chapters · about 220,000 words'],
+    ]}
+    repo={REPO}
+    links={[{ label: 'hw101.me', href: SITE }]}
+  />
+
+  <section class="section wrap" aria-labelledby="who-heading">
+    <div class="section-head">
+      <h2 id="who-heading" class="hg-display">Who it is for</h2>
+      <p class="hg-label">02 — Free, from beginner to advanced</p>
+    </div>
+    <div class="prose">
+      <p>More devices are smart and connected every year, so the attack surface now reaches past software into the hardware. The guide teaches how to analyse, test and secure that hardware. It is free and open source.</p>
+    </div>
+    <ul class="rows">
+      {AUDIENCE.map(([name, text]) => (
+        <li>
+          <p class="row-name">{name}</p>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="prose">
+      <p>Some background helps: basic electronics (Ohm's law, simple circuits), a programming language (Python is recommended) and comfort on the command line. The Foundations section starts from the basics.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="inside-heading">
+    <div class="section-head">
+      <h2 id="inside-heading" class="hg-display">What is inside</h2>
+      <p class="hg-label">03 — Nine sections, 57 chapters</p>
+    </div>
+    <div class="prose">
+      <p>Each chapter is a Markdown file in the repository. The level shown is the one the README gives for the section. A section can mix levels, and the README marks each chapter.</p>
+    </div>
+    <ol class="sections">
+      {SECTIONS.map((s, i) => (
+        <li>
+          <div class="sec-head">
+            <p class="row-name"><span class="num">{String(i + 1).padStart(2, '0')}</span> {s.title}</p>
+            <p class="level">{s.level} · {s.chapters.length} {s.chapters.length === 1 ? 'chapter' : 'chapters'}</p>
+          </div>
+          <ul class="chapters">
+            {s.chapters.map((c) => <li><a href={`${BLOB}/${c.path}`} {...ext}>{c.title}</a></li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section wrap" aria-labelledby="web-heading">
+    <div class="section-head">
+      <h2 id="web-heading" class="hg-display">The interactive version</h2>
+      <p class="hg-label">04 — hw101.me</p>
+    </div>
+    <div class="prose">
+      <p>The same content is also a web app at <a href={SITE} {...ext}>hw101.me</a>. The Markdown in the repository stays the canonical source. The web version adds tools for working through it.</p>
+    </div>
+    <ul class="rows">
+      {FEATURES.map(([name, text]) => (
+        <li>
+          <p class="row-name">{name}</p>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="numbers-heading">
+    <div class="section-head">
+      <h2 id="numbers-heading" class="hg-display">By the numbers</h2>
+      <p class="hg-label">05 — The size of it</p>
+    </div>
+    <ul class="numbers">
+      {NUMBERS.map(([n, label]) => (
+        <li><span class="n">{n}</span><span class="lbl">{label}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="contribute-heading">
+    <div class="section-head">
+      <h2 id="contribute-heading" class="hg-display">Contribute</h2>
+      <p class="hg-label">06 — Open source, MIT</p>
+    </div>
+    <div class="prose">
+      <p>The guide is open source under the MIT licence. Corrections, suggestions and new content are welcome.</p>
+      <ol>
+        <li>Fork the <a href={REPO} {...ext}>repository</a>.</li>
+        <li>Create a branch for the change.</li>
+        <li>Make the change.</li>
+        <li>Open a pull request.</li>
+      </ol>
+      <p>To raise an error or start a discussion, open an <a href={`${REPO}/issues`} {...ext}>issue</a>. Illustrations and other media are especially welcome, since the guide's current images are ASCII art.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .sections { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
+  .sections > li { padding: 1.5rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
+  .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem; align-items: baseline; }
+  .sec-head p { margin: 0; }
+  .sec-head .row-name { font-weight: 500; color: var(--hg-bone); }
+  .num { font-family: var(--hg-font-mono); color: var(--hg-signal); margin-right: 0.5rem; }
+  .level { font-family: var(--hg-font-mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-stone-light); }
+  .chapters { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 0.4rem 2rem; }
+  .chapters li { color: var(--hg-stone-light); }
+  .chapters a { color: var(--hg-bone); }
+  .numbers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.5rem 2rem; }
+  .numbers li { border-top: 1px solid var(--hg-stone-dark); padding-top: 0.75rem; }
+  .numbers .n { display: block; font-size: clamp(2rem, 5vw, 3rem); font-weight: 500; color: var(--hg-bone); }
+  .numbers .lbl { font-family: var(--hg-font-mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-stone-light); }
+</style>

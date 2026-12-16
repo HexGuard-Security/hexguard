@@ -10,7 +10,8 @@ const decode = (html) => html.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&amp
 const PAGES = [
   { route: '/research/farsight/', repo: 'https://github.com/seedon198/Farsight', file: 'src/pages/research/farsight.astro' },
   { route: '/research/magnetite/', repo: 'https://github.com/seedon198/magnetite', file: 'src/pages/research/magnetite.astro' },
-  // Later tasks add hardware-hacking-starter-pack and dronesec-resources.
+  { route: '/research/hardware-hacking-starter-pack/', repo: 'https://github.com/seedon198/Hardware-Hacking-Starter-Pack', file: 'src/pages/research/hardware-hacking-starter-pack.astro', noImages: true },
+  // A later task adds dronesec-resources.
 ];
 
 for (const p of PAGES) {
@@ -30,7 +31,7 @@ for (const p of PAGES) {
     const all = readPage(p.route).match(/<img\b[^>]*>/g) ?? [];
     for (const tag of all) assert.match(tag, /\ssrc="\/(images|_astro)\//, tag);
     const imgs = all.filter((t) => t.includes('src="/images/')); // the layout's own marks are decorative
-    assert.ok(imgs.length > 0, 'no content images');
+    if (!p.noImages) assert.ok(imgs.length > 0, 'no content images');
     for (const tag of imgs) {
       const src = tag.match(/\ssrc="([^"]+)"/)[1];
       assert.ok(existsSync(join(DIST, src)), `${src} is missing from dist`);
@@ -69,4 +70,12 @@ test('magnetite page covers status, diagrams, roadmap and how to try it', () => 
   }
   assert.ok(!html.includes('boot.gif'));
   assert.ok(html.includes('href="https://github.com/seedon198/magnetite/tree/main/docs/adr"'));
+});
+
+test('starter pack page lists all nine sections and 57 chapters', () => {
+  const html = decode(readPage('/research/hardware-hacking-starter-pack/'));
+  const chapters = html.match(/href="https:\/\/github\.com\/seedon198\/Hardware-Hacking-Starter-Pack\/blob\/main\/sections\/[^"]+\.md"/g) ?? [];
+  assert.equal(chapters.length, 57);
+  for (const s of ['Foundations', 'Firmware', 'Reverse engineering', 'Embedded security', '220,000', 'Beginner']) assert.ok(html.includes(s), s);
+  assert.ok(html.includes('href="https://hw101.me/Hardware-Hacking-Starter-Pack/"'));
 });
