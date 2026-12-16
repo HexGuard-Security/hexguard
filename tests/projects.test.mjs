@@ -12,7 +12,6 @@ const PAGES = [
   { route: '/research/magnetite/', repo: 'https://github.com/seedon198/magnetite', file: 'src/pages/research/magnetite.astro' },
   { route: '/research/hardware-hacking-starter-pack/', repo: 'https://github.com/seedon198/Hardware-Hacking-Starter-Pack', file: 'src/pages/research/hardware-hacking-starter-pack.astro', noImages: true },
   { route: '/research/dronesec-resources/', repo: 'https://github.com/seedon198/DroneSec-Resources', file: 'src/pages/research/dronesec-resources.astro', noImages: true },
-  // A later task adds dronesec-resources.
 ];
 
 for (const p of PAGES) {

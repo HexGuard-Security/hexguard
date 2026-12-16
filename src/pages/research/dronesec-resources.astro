@@ -116,15 +116,15 @@ const ETHICS = [
     <div class="prose">
       <p>The path runs in four phases. Before it, you need basic electronics, wireless protocols, the Linux command line, Python or C++, and networking. A cheap test drone, an RTL-SDR and a virtual setup such as ArduPilot SITL are enough to start.</p>
     </div>
-    <ol class="phases">
+    <ol class="steps">
       {PHASES.map(([weeks, name, focus, items], i) => (
         <li>
-          <div class="phase-head">
-            <p class="row-name"><span class="num">{String(i + 1).padStart(2, '0')}</span> {name}</p>
-            <p class="weeks">{weeks}</p>
+          <div class="step-head">
+            <h3 class="step-name"><span class="num">{String(i + 1).padStart(2, '0')}</span> {name}</h3>
+            <p class="meta">{weeks}</p>
           </div>
           <p class="focus">{focus}</p>
-          <ul class="items">
+          <ul class="step-items">
             {items.map((t) => <li>{t}</li>)}
           </ul>
         </li>
@@ -168,7 +168,7 @@ const ETHICS = [
   <section class="section wrap" aria-labelledby="legal-heading">
     <div class="section-head">
       <h2 id="legal-heading" class="hg-display">Legal and ethical note</h2>
-      <p class="hg-label">06 — Read this first</p>
+      <p class="hg-label">06 — Before you test</p>
     </div>
     <div class="prose">
       <p>The list is for education and research only. Test on your own equipment or with explicit permission, and follow local law. The authors take no responsibility for misuse.</p>
@@ -202,14 +202,5 @@ const ETHICS = [
 </Base>
 <style>
   .sub { font-family: var(--hg-font-mono); font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 400; color: var(--hg-stone-light); margin: 2.5rem 0 1rem; }
-  .phases { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
-  .phases > li { padding: 1.5rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
-  .phase-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem; align-items: baseline; }
-  .phase-head p { margin: 0; }
-  .phase-head .row-name { font-weight: 500; color: var(--hg-bone); }
-  .num { font-family: var(--hg-font-mono); color: var(--hg-signal); margin-right: 0.5rem; }
-  .weeks { font-family: var(--hg-font-mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-stone-light); }
   .focus { margin: 0.5rem 0 0; color: var(--hg-stone-light); max-width: 48rem; }
-  .items { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 0.4rem 2rem; }
-  .items li { color: var(--hg-bone); }
 </style>

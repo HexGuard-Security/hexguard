@@ -12,6 +12,13 @@ const ext = { target: '_blank', rel: 'noopener' };
 
 const TALKS = [
   {
+    event: 'Black Hat Asia 2027, Arsenal',
+    where: 'Singapore · 28 February – 3 March 2027',
+    title: 'Farsight: Turning OSINT into Actionable Attack Surface Intelligence',
+    href: 'https://blackhat.com/asia/arsenal/schedule/index.html#farsight-turning-osint-into-actionable-attack-surface-intelligence-58775',
+    upcoming: true,
+  },
+  {
     event: 'Black Hat SecTor 2025, Arsenal',
     where: 'Toronto · 1–2 October 2025',
     title: 'CLI-Based Recon and Threat Intelligence Framework',
@@ -100,12 +107,12 @@ python -m farsight web`;
   <section class="section wrap" aria-labelledby="talks-heading">
     <div class="section-head">
       <h2 id="talks-heading" class="hg-display">Talks</h2>
-      <p class="hg-label">02 — Where it was shown</p>
+      <p class="hg-label">02 — Where it is shown</p>
     </div>
     <ul class="rows">
       {TALKS.map((t) => (
         <li>
-          <p class="event">{t.event} <span class="where">· {t.where}</span></p>
+          <p class="event">{t.event} <span class="where">· {t.where}</span>{t.upcoming && <span class="tag">Upcoming</span>}</p>
           <a class="row-title" href={t.href} {...ext}>{t.title} <span aria-hidden="true">↗</span></a>
         </li>
       ))}
@@ -156,7 +163,7 @@ python -m farsight web`;
     <CodeBlock label="Start the web UI" code={WEB} />
     <div class="shots">
       {SHOTS.map(([id, w, h, alt, cap]) => (
-        <figure>
+        <figure class="fig">
           <img src={`${IMG}/farsight-${id}-960.webp`} width={w} height={h} alt={alt} loading="lazy" />
           <figcaption>{cap}</figcaption>
         </figure>
@@ -203,15 +210,13 @@ python -m farsight web`;
 </Base>
 <style>
   .rows .event { margin: 0 0 0.35rem; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-bone); }
+  .rows .tag {
+    display: inline-block; margin-left: 0.6rem; padding: 0.1rem 0.45rem; font-size: 0.625rem;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-ink); background: var(--hg-signal);
+  }
   .rows .where { color: var(--hg-stone-light); }
-  .row-title { font-weight: 500; text-decoration: none; color: var(--hg-bone); }
-  .row-title:hover { color: var(--hg-signal); }
-  .row-title span { color: var(--hg-signal); }
   .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; }
   .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2rem; }
-  .shots figure { margin: 0; border: 1px solid var(--hg-stone-dark); background: var(--hg-ink); }
-  .shots img { display: block; width: 100%; height: auto; }
-  .shots figcaption { padding: 0.6rem 1rem; font-size: 0.8125rem; color: var(--hg-stone-light); }
   .release { margin: 0 0 0.5rem; font-family: var(--hg-font-mono); font-weight: 500; font-size: 0.875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-signal); }
   @media (max-width: 719px) {
     .two, .shots { grid-template-columns: 1fr; }

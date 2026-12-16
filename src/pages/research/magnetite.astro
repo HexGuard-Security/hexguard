@@ -159,7 +159,7 @@ const SERIAL = `[INFO] iommu: devices are confined
       <h2 id="arch-heading" class="hg-display">Architecture</h2>
       <p class="hg-label">06 — How it is built</p>
     </div>
-    <figure class="diagram">
+    <figure class="fig diagram">
       <img src={`${IMG}/magnetite-architecture.svg`} width={DIAGRAMS.architecture[0]} height={DIAGRAMS.architecture[1]} alt={DIAGRAMS.architecture[2]} loading="lazy" />
       <figcaption>User space, the syscall boundary, the kernel, the hardware crate and boot.</figcaption>
     </figure>
@@ -184,7 +184,7 @@ const SERIAL = `[INFO] iommu: devices are confined
     <div class="prose">
       <p>A capability is an unforgeable handle to a kernel object, plus the rights over it. A task can do what its capabilities allow and nothing else. Objects are carved out of Untyped memory the task already holds, so the kernel never allocates on a task's behalf. Deriving a capability can only remove rights, never add them.</p>
     </div>
-    <figure class="diagram">
+    <figure class="fig diagram">
       <img src={`${IMG}/magnetite-capabilities.svg`} width={DIAGRAMS.capabilities[0]} height={DIAGRAMS.capabilities[1]} alt={DIAGRAMS.capabilities[2]} loading="lazy" />
       <figcaption>A capability space, kernel objects, retype, attenuation and invocation.</figcaption>
     </figure>
@@ -198,14 +198,14 @@ const SERIAL = `[INFO] iommu: devices are confined
     <div class="prose">
       <p>Limine loads the kernel at a randomised address. <code>_start</code> copies the boot information into a bootloader-neutral struct, and <code>kmain</code> brings the system up step by step, checking each protection as it goes.</p>
     </div>
-    <figure class="diagram">
+    <figure class="fig diagram">
       <img src={`${IMG}/magnetite-boot-sequence.svg`} width={DIAGRAMS['boot-sequence'][0]} height={DIAGRAMS['boot-sequence'][1]} alt={DIAGRAMS['boot-sequence'][2]} loading="lazy" />
       <figcaption>The boot sequence, from firmware to the root server.</figcaption>
     </figure>
     <div class="prose">
       <p>The kernel half of every address space is identical, and user space is private to each task. No page is ever both writable and executable, and the kernel image lands at a new random base on every boot (KASLR).</p>
     </div>
-    <figure class="diagram">
+    <figure class="fig diagram">
       <img src={`${IMG}/magnetite-memory-layout.svg`} width={DIAGRAMS['memory-layout'][0]} height={DIAGRAMS['memory-layout'][1]} alt={DIAGRAMS['memory-layout'][2]} loading="lazy" />
       <figcaption>The virtual address space.</figcaption>
     </figure>
@@ -266,7 +266,5 @@ const SERIAL = `[INFO] iommu: devices are confined
 <style>
   .rows .mid { font-family: var(--hg-font-mono); color: var(--hg-signal); margin-right: 0.5rem; }
   .rows .state { font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; }
-  .diagram { margin: 2rem 0; border: 1px solid var(--hg-stone-dark); background: var(--hg-ink); }
-  .diagram img { display: block; width: 100%; height: auto; }
-  .diagram figcaption { padding: 0.6rem 1rem; font-size: 0.8125rem; color: var(--hg-stone-light); }
+  .diagram { margin: 2rem 0; }
 </style>

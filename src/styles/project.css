@@ -5,3 +5,19 @@
 .rows .row-name { margin: 0; font-weight: 500; color: var(--hg-bone); }
 .prose code { font-family: var(--hg-font-mono); font-size: 0.875em; color: var(--hg-bone); }
 .prose strong { font-weight: 500; }
+.row-title { font-weight: 500; text-decoration: none; color: var(--hg-bone); }
+.row-title:hover { color: var(--hg-signal); }
+.row-title span { color: var(--hg-signal); }
+.fig { margin: 0; border: 1px solid var(--hg-stone-dark); background: var(--hg-ink); }
+.fig img { display: block; width: 100%; height: auto; }
+.fig figcaption { padding: 0.6rem 1rem; font-size: 0.8125rem; color: var(--hg-stone-light); }
+/* Numbered list of groups, each with a head and a grid of items. */
+.steps { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
+.steps > li { padding: 1.5rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
+.step-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem; align-items: baseline; }
+.step-head p { margin: 0; }
+.step-head .step-name { margin: 0; font-size: inherit; line-height: inherit; font-weight: 500; color: var(--hg-bone); }
+.num { font-family: var(--hg-font-mono); color: var(--hg-signal); margin-right: 0.5rem; }
+.meta { font-family: var(--hg-font-mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-stone-light); }
+.step-items { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr)); gap: 0.4rem 2rem; }
+.step-items li { color: var(--hg-bone); }

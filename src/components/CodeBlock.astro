@@ -4,7 +4,7 @@ const { code, label } = Astro.props;
 ---
 <figure class="code">
   {label && <figcaption>{label}</figcaption>}
-  <pre><code>{code}</code></pre>
+  <pre tabindex="0"><code>{code}</code></pre>
 </figure>
 <style>
   .code { margin: 1.25rem 0 0; background: var(--hg-ink); border: 1px solid var(--hg-stone-dark); max-width: 100%; }

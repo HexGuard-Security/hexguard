@@ -75,14 +75,14 @@ const BLOB = `${REPO}/blob/main`;
     <div class="prose">
       <p>Each chapter is a Markdown file in the repository. The level shown is the one the README gives for the section. A section can mix levels, and the README marks each chapter.</p>
     </div>
-    <ol class="sections">
+    <ol class="steps">
       {SECTIONS.map((s, i) => (
         <li>
-          <div class="sec-head">
-            <p class="row-name"><span class="num">{String(i + 1).padStart(2, '0')}</span> {s.title}</p>
-            <p class="level">{s.level} · {s.chapters.length} {s.chapters.length === 1 ? 'chapter' : 'chapters'}</p>
+          <div class="step-head">
+            <h3 class="step-name"><span class="num">{String(i + 1).padStart(2, '0')}</span> {s.title}</h3>
+            <p class="meta">{s.level} · {s.chapters.length} {s.chapters.length === 1 ? 'chapter' : 'chapters'}</p>
           </div>
-          <ul class="chapters">
+          <ul class="step-items">
             {s.chapters.map((c) => <li><a href={`${BLOB}/${c.path}`} {...ext}>{c.title}</a></li>)}
           </ul>
         </li>
@@ -138,16 +138,7 @@ const BLOB = `${REPO}/blob/main`;
   </section>
 </Base>
 <style>
-  .sections { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
-  .sections > li { padding: 1.5rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
-  .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem; align-items: baseline; }
-  .sec-head p { margin: 0; }
-  .sec-head .row-name { font-weight: 500; color: var(--hg-bone); }
-  .num { font-family: var(--hg-font-mono); color: var(--hg-signal); margin-right: 0.5rem; }
-  .level { font-family: var(--hg-font-mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-stone-light); }
-  .chapters { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 0.4rem 2rem; }
-  .chapters li { color: var(--hg-stone-light); }
-  .chapters a { color: var(--hg-bone); }
+  .step-items a { color: var(--hg-bone); }
   .numbers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.5rem 2rem; }
   .numbers li { border-top: 1px solid var(--hg-stone-dark); padding-top: 0.75rem; }
   .numbers .n { display: block; font-size: clamp(2rem, 5vw, 3rem); font-weight: 500; color: var(--hg-bone); }
