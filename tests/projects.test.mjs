@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { DIST, readPage } from './helpers.mjs';
@@ -31,6 +31,8 @@ for (const p of PAGES) {
     const imgs = all.filter((t) => t.includes('src="/images/')); // the layout's own marks are decorative
     assert.ok(imgs.length > 0, 'no content images');
     for (const tag of imgs) {
+      const src = tag.match(/\ssrc="([^"]+)"/)[1];
+      assert.ok(existsSync(join(DIST, src)), `${src} is missing from dist`);
       assert.match(tag, /\salt="[^"]+"/, tag);
       assert.match(tag, /\swidth="\d+"/, tag);
       assert.match(tag, /\sheight="\d+"/, tag);
