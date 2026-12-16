@@ -1,0 +1,215 @@
+---
+// Source: https://github.com/seedon198/DroneSec-Resources (README.md). Content taken 2026-12-16.
+// Re-check this page against the README when sections are added or renamed.
+import ProjectIntro from '../../components/ProjectIntro.astro';
+import Base from '../../layouts/Base.astro';
+import '../../styles/project.css';
+
+const REPO = 'https://github.com/seedon198/DroneSec-Resources';
+const README = `${REPO}#readme`;
+const ext = { target: '_blank', rel: 'noopener' };
+
+const WHY = [
+  ['Fast growth', 'More than a million drones are in use in the US, and the market keeps growing.'],
+  ['Critical work', 'Military, law enforcement and commercial operators all depend on them.'],
+  ['New threats', 'Airspace incursions are rising, and urban air mobility adds more.'],
+  ['A wide attack surface', 'Radio links, GPS, firmware, Wi-Fi, Bluetooth and the MAVLink protocol.'],
+] as const;
+
+const SURFACES = [
+  ['Wireless links', 'Radio links, GPS and GNSS, Wi-Fi, Bluetooth and MAVLink.'],
+  ['Hardware', 'The flight controller, sensors, debug ports such as UART and JTAG, and side-channel leaks.'],
+  ['Firmware and software', 'Update paths, authentication, encryption and hidden backdoors.'],
+  ['Apps and backend', 'The ground control station, cloud services, APIs and data leakage.'],
+] as const;
+
+const PHASES = [
+  ['Weeks 1–4', 'Foundation', 'Understand how a drone is built and how it talks.', ['Drone components and communication protocols', 'MAVLink basics', 'Wireless security fundamentals', 'Setting up a virtual test environment']],
+  ['Weeks 5–12', 'Core skills', 'Hands-on attack techniques and analysis, in a safe setting.', ['Wireless attacks such as deauthentication and man-in-the-middle', 'GPS weaknesses and spoofing', 'Protocol analysis and fuzzing', 'Firmware extraction and analysis']],
+  ['Weeks 13–24', 'Advanced techniques', 'Reverse engineering and deeper exploitation.', ['ARM and MIPS firmware analysis', 'SDR signal generation and analysis', 'Advanced GPS spoofing', 'Exploit development']],
+  ['Weeks 25+', 'Specialisation', 'Original research.', ['Side-channel attacks, with power and EM analysis', 'RF exploitation and protocol reversing', 'Research and bug bounties', 'Conference talks and publications']],
+] as const;
+
+const TOPICS = [
+  ['Architecture and components', 'How a drone fits together: ground station, radio link, flight controller, speed controllers, sensors and companion computer. Covers ArduPilot, PX4 and DJI systems.'],
+  ['Communication protocols', 'MAVLink, Wi-Fi, Bluetooth, GPS and DJI OcuSync, with the security each one offers.'],
+  ['Attack vectors', 'Wireless, hardware, firmware and application attacks, grouped by where they hit.'],
+] as const;
+
+const COVERS = [
+  ['Testing frameworks', 'Open-source frameworks, vulnerable-by-design drone simulators, GUI tools for Wi-Fi and GPS work, and firmware and protocol tools.'],
+  ['SDR', 'Software-defined radio hardware from entry level to professional, plus the usual software: GNU Radio, GQRX, SDRangel and Universal Radio Hacker.'],
+  ['Firmware analysis', 'Extraction, static analysis, dynamic analysis and protocol analysis, with example commands.'],
+  ['Papers and talks', 'A large table of research papers and conference talks, plus conference archives.'],
+  ['Training', 'Professional courses and free online learning.'],
+  ['Books and guides', 'Technical books, online documentation, whitepapers and reports.'],
+  ['CTFs and labs', 'CTF events and practice environments, plus lab exercises at beginner, intermediate and advanced level.'],
+  ['Community', 'Forums, bug bounty programs, news and social media.'],
+  ['Advanced topics', 'Counter-drone systems, swarm security, and AI and machine learning in drone security.'],
+  ['Notable CVEs', 'Known vulnerabilities and exploits, such as the ones found in DJI products, historical incidents and search tools for CVEs.'],
+  ['Hardware and video', 'Suggested kit at three budget levels, and video channels and conference recordings.'],
+] as const;
+
+const RULES = [
+  ['GPS jamming and spoofing', 'Illegal in most places. Practise only in a controlled lab.'],
+  ['RF interference', 'Needs a licence. Test only where you are licensed to.'],
+  ['Drone hijacking', 'Can be a criminal offence. Use your own equipment.'],
+  ['Vulnerability research', 'Legal with permission. Report what you find responsibly, or use bug bounty programs.'],
+] as const;
+
+const ETHICS = [
+  'Report to the manufacturer first.',
+  'Use your own equipment or an authorised environment.',
+  'Never disrupt emergency or critical operations.',
+  'Focus on security, not surveillance.',
+  'Follow local laws and regulations.',
+] as const;
+---
+<Base title="DroneSec Resources" description="A free reading list for drone and UAV security: a 24-week-plus learning path, core topics, tools, papers, training, CTFs and a legal note. Open source on GitHub.">
+  <ProjectIntro
+    name="DroneSec Resources"
+    tagline="A reading list for drone and UAV security, with a learning path from first steps to original research."
+    facts={[
+      ['Kind', 'Reading list'],
+      ['Format', 'One Markdown README'],
+      ['Licence', 'MIT'],
+      ['Last updated', 'October 2025'],
+    ]}
+    repo={REPO}
+  />
+
+  <section class="section wrap" aria-labelledby="why-heading">
+    <div class="section-head">
+      <h2 id="why-heading" class="hg-display">Why drone security</h2>
+      <p class="hg-label">02 — A fast-moving field</p>
+    </div>
+    <div class="prose">
+      <p>The list is for security researchers and curious people who want to understand drones, and find and fix their weak points. It leans towards offensive technique, because that is how you learn what to defend.</p>
+    </div>
+    <ul class="rows">
+      {WHY.map(([name, text]) => (
+        <li>
+          <p class="row-name">{name}</p>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="prose">
+      <h3 class="sub">Attack surfaces</h3>
+      <p>The README maps a drone as four areas that can be attacked.</p>
+    </div>
+    <ul class="rows">
+      {SURFACES.map(([name, text]) => (
+        <li>
+          <p class="row-name">{name}</p>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="path-heading">
+    <div class="section-head">
+      <h2 id="path-heading" class="hg-display">Learning path</h2>
+      <p class="hg-label">03 — Four phases</p>
+    </div>
+    <div class="prose">
+      <p>The path runs in four phases. Before it, you need basic electronics, wireless protocols, the Linux command line, Python or C++, and networking. A cheap test drone, an RTL-SDR and a virtual setup such as ArduPilot SITL are enough to start.</p>
+    </div>
+    <ol class="phases">
+      {PHASES.map(([weeks, name, focus, items], i) => (
+        <li>
+          <div class="phase-head">
+            <p class="row-name"><span class="num">{String(i + 1).padStart(2, '0')}</span> {name}</p>
+            <p class="weeks">{weeks}</p>
+          </div>
+          <p class="focus">{focus}</p>
+          <ul class="items">
+            {items.map((t) => <li>{t}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section wrap" aria-labelledby="topics-heading">
+    <div class="section-head">
+      <h2 id="topics-heading" class="hg-display">Core topics</h2>
+      <p class="hg-label">04 — The groundwork</p>
+    </div>
+    <ul class="rows">
+      {TOPICS.map(([name, text]) => (
+        <li>
+          <p class="row-name">{name}</p>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="covers-heading">
+    <div class="section-head">
+      <h2 id="covers-heading" class="hg-display">What else it covers</h2>
+      <p class="hg-label">05 — Tools, papers and practice</p>
+    </div>
+    <div class="prose">
+      <p>The full lists, with links, are in the <a href={README} {...ext}>README on GitHub</a>. This page names the sections and what each holds.</p>
+    </div>
+    <ul class="rows">
+      {COVERS.map(([name, text]) => (
+        <li>
+          <p class="row-name">{name}</p>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="legal-heading">
+    <div class="section-head">
+      <h2 id="legal-heading" class="hg-display">Legal and ethical note</h2>
+      <p class="hg-label">06 — Read this first</p>
+    </div>
+    <div class="prose">
+      <p>The list is for education and research only. Test on your own equipment or with explicit permission, and follow local law. The authors take no responsibility for misuse.</p>
+    </div>
+    <ul class="rows">
+      {RULES.map(([name, text]) => (
+        <li>
+          <p class="row-name">{name}</p>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="prose">
+      <h3 class="sub">Ethical guidelines</h3>
+      <ol>
+        {ETHICS.map((t) => <li>{t}</li>)}
+      </ol>
+      <p>Laws differ by country. Check the rules where you work before you test anything.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="contribute-heading">
+    <div class="section-head">
+      <h2 id="contribute-heading" class="hg-display">Contribute</h2>
+      <p class="hg-label">07 — Open source, MIT</p>
+    </div>
+    <div class="prose">
+      <p>The list is open source under the MIT licence. To add a resource or fix a link, open a pull request on <a href={REPO} {...ext}>GitHub</a>, or raise an <a href={`${REPO}/issues`} {...ext}>issue</a>.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .sub { font-family: var(--hg-font-mono); font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 400; color: var(--hg-stone-light); margin: 2.5rem 0 1rem; }
+  .phases { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
+  .phases > li { padding: 1.5rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
+  .phase-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1.5rem; align-items: baseline; }
+  .phase-head p { margin: 0; }
+  .phase-head .row-name { font-weight: 500; color: var(--hg-bone); }
+  .num { font-family: var(--hg-font-mono); color: var(--hg-signal); margin-right: 0.5rem; }
+  .weeks { font-family: var(--hg-font-mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-stone-light); }
+  .focus { margin: 0.5rem 0 0; color: var(--hg-stone-light); max-width: 48rem; }
+  .items { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 0.4rem 2rem; }
+  .items li { color: var(--hg-bone); }
+</style>

@@ -11,6 +11,7 @@ const PAGES = [
   { route: '/research/farsight/', repo: 'https://github.com/seedon198/Farsight', file: 'src/pages/research/farsight.astro' },
   { route: '/research/magnetite/', repo: 'https://github.com/seedon198/magnetite', file: 'src/pages/research/magnetite.astro' },
   { route: '/research/hardware-hacking-starter-pack/', repo: 'https://github.com/seedon198/Hardware-Hacking-Starter-Pack', file: 'src/pages/research/hardware-hacking-starter-pack.astro', noImages: true },
+  { route: '/research/dronesec-resources/', repo: 'https://github.com/seedon198/DroneSec-Resources', file: 'src/pages/research/dronesec-resources.astro', noImages: true },
   // A later task adds dronesec-resources.
 ];
 
@@ -78,4 +79,10 @@ test('starter pack page lists all nine sections and 57 chapters', () => {
   assert.equal(chapters.length, 57);
   for (const s of ['Foundations', 'Firmware', 'Reverse engineering', 'Embedded security', '220,000', 'Beginner']) assert.ok(html.includes(s), s);
   assert.ok(html.includes('href="https://hw101.me/Hardware-Hacking-Starter-Pack/"'));
+});
+
+test('dronesec page covers the learning path, topics and the legal note', () => {
+  const html = decode(readPage('/research/dronesec-resources/'));
+  for (const s of ['Weeks 1–4', 'Weeks 5–12', 'Weeks 13–24', 'Weeks 25+', 'MAVLink', 'SDR', 'Firmware', 'CTF']) assert.ok(html.includes(s), s);
+  assert.match(html, /legal/i);
 });
