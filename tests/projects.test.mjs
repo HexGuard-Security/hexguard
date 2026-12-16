@@ -9,7 +9,8 @@ const decode = (html) => html.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&amp
 // Each project page adds one entry here.
 const PAGES = [
   { route: '/research/farsight/', repo: 'https://github.com/seedon198/Farsight', file: 'src/pages/research/farsight.astro' },
-  // Later tasks add magnetite, hardware-hacking-starter-pack and dronesec-resources.
+  { route: '/research/magnetite/', repo: 'https://github.com/seedon198/magnetite', file: 'src/pages/research/magnetite.astro' },
+  // Later tasks add hardware-hacking-starter-pack and dronesec-resources.
 ];
 
 for (const p of PAGES) {
@@ -58,4 +59,14 @@ test('farsight page covers talks, install, web UI and responsible use', () => {
     'Only scan domains and networks you own or have permission to test.']) assert.ok(html.includes(s), s);
   for (const img of ['farsight-scan-960', 'farsight-graph-960', 'farsight-typosquat-960', 'farsight-report-960']) assert.ok(html.includes(img), img);
   assert.ok(html.includes('href="https://farsight.click/docs/"'));
+});
+
+test('magnetite page covers status, diagrams, roadmap and how to try it', () => {
+  const html = decode(readPage('/research/magnetite/'));
+  for (const s of ['Pre-alpha', 'QEMU', 'v0.5.0', 'cargo xtask run', 'W^X', 'KASLR', 'IOMMU', 'M0', 'M6', 'M7', 'Fe₃O₄']) assert.ok(html.includes(s), s);
+  for (const d of ['architecture', 'capabilities', 'boot-sequence', 'memory-layout']) {
+    assert.match(html, new RegExp(`<img[^>]*magnetite-${d}\\.svg[^>]*width="\\d+"[^>]*height="\\d+"|<img[^>]*width="\\d+"[^>]*height="\\d+"[^>]*magnetite-${d}\\.svg`), d);
+  }
+  assert.ok(!html.includes('boot.gif'));
+  assert.ok(html.includes('href="https://github.com/seedon198/magnetite/tree/main/docs/adr"'));
 });

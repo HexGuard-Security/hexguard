@@ -1,0 +1,277 @@
+---
+// Source: https://github.com/seedon198/magnetite (README.md, CHANGELOG.md, docs/roadmap.md, docs/adr). Content taken 2026-12-16.
+// Re-check this page against the repo when a new release ships.
+import CodeBlock from '../../components/CodeBlock.astro';
+import ProjectIntro from '../../components/ProjectIntro.astro';
+import Base from '../../layouts/Base.astro';
+
+const REPO = 'https://github.com/seedon198/magnetite';
+const ADR = `${REPO}/blob/main/docs/adr`;
+const IMG = '/images/research';
+const ext = { target: '_blank', rel: 'noopener' };
+
+const WORKS = [
+  ['Memory safety', 'Written in Rust. No unsafe code outside three small places: the hardware crate, the kernel boot glue and the user-side syscall stubs. Each unsafe block carries a written justification, and CI checks the rule.', ['0007-unsafe-policy.md', 'ADR 0007']],
+  ['Exploit mitigations', 'W^X is enforced and checked at boot. NX covers everything, including the direct map. SMEP, SMAP, KASLR and unmapped stack guard pages are on.', null],
+  ['Capabilities', 'Capability spaces, Untyped memory with retype, rights that can only shrink, and rights-checked calls. The kernel never allocates objects on its own.', ['0016-capability-implementation.md', 'ADR 0016']],
+  ['Threads and IPC', 'Context switching, timer preemption, ring-3 entry and a syscall boundary. Blocking synchronous IPC with badges and capability transfer.', null],
+  ['Revoke', 'Each capability records where it came from. Revoking one takes back everything derived from it, and a task is reaped the same way.', ['0020-capability-derivation-and-revoke.md', 'ADR 0020']],
+  ['Device confinement', 'With the Intel IOMMU, all DMA and device interrupts are blocked by default. A claimed device reaches only the memory its driver maps.', ['0028-iommu-default-deny.md', 'ADR 0028']],
+  ['User-space servers', 'A root server, a PCI device manager, and serial, virtio disk and virtio network drivers, all running in ring 3.', ['0027-root-server.md', 'ADR 0027']],
+  ['Diagnostics', 'Register dumps on exceptions, page-fault classification and backtraces.', null],
+  ['Testable core', 'Policy and protocol logic sits in pure no_std crates that are unit-tested on the host.', null],
+] as const;
+
+const MISSING = [
+  ['Real hardware', 'Only QEMU has been tested.'],
+  ['Device interrupts', 'All are blocked, so drivers poll.'],
+  ['A network stack', 'The network driver moves raw Ethernet frames.'],
+  ['Filesystems', 'The disk driver reads and writes single sectors.'],
+  ['Security tooling', 'Along with the scripting runtime, planned for milestone M7.'],
+];
+
+const CHOICES = [
+  ['Language', 'Rust, no_std. Memory safety removes whole exploit classes from the kernel.', ['0001-implementation-language.md', '0001']],
+  ['Unsafe policy', 'Unsafe code only in the hardware crate, the boot glue and the syscall stubs. A small surface to audit.', ['0007-unsafe-policy.md', '0007']],
+  ['Kernel model', 'Microkernel. A minimal ring-0 core, with drivers, network and filesystems in user space.', ['0004-kernel-architecture.md', '0004']],
+  ['Security model', 'Capabilities. No ambient authority; every resource is an unforgeable handle.', ['0006-security-model.md', '0006']],
+  ['Security tools', 'Native tools plus a scripting runtime, so tooling can be written and run without rebuilding the kernel.', ['0008-native-tooling.md', '0008']],
+  ['Toolchain', 'Rust and LLVM, with QEMU. It cross-compiles to bare metal from macOS or Linux.', ['0002-toolchain.md', '0002']],
+  ['Bootloader', 'Limine. Long mode, higher half, UEFI and BIOS, and a memory map on entry.', ['0003-bootloader.md', '0003']],
+  ['Build', 'Cargo and xtask. A Rust task runner wraps the ISO, run and debug steps.', ['0005-build-system.md', '0005']],
+] as const;
+
+const DIAGRAMS = {
+  architecture: [880, 614, 'Magnetite architecture: user space, the syscall boundary, the kernel, hal, and boot.'],
+  capabilities: [880, 506, "Capability model: a task's capability space points at kernel objects, objects are retyped out of Untyped memory, a derived capability has fewer rights, and every action is a rights-checked invoke."],
+  'boot-sequence': [880, 818, "Boot sequence: firmware, Limine, _start, then kmain's numbered steps, then the root server."],
+  'memory-layout': [880, 580, 'Virtual address space: kernel image with W^X sections in the KASLR window, kernel heap, LAPIC page, HHDM, the non-canonical hole, user space, and the unmapped NULL page.'],
+} as const;
+
+const MILESTONES = [
+  ['M0', 'Foundation', 'Bare-metal Rust build, Limine boot, serial output, xtask, CI.', 'v0.0.1'],
+  ['M1', 'Kernel core', 'CPU tables and exceptions in the hardware crate, panic, logging, memory map.', 'v0.1.0'],
+  ['M2', 'Memory and isolation', 'Frame allocator, own page tables, W^X, KASLR, guard pages.', 'v0.2.0'],
+  ['M3', 'Capabilities', 'Capability spaces, Untyped memory and retype, invocation.', 'v0.3.0'],
+  ['M4', 'Scheduling and IPC', 'Threads, preemption, ring 3, synchronous IPC.', 'v0.4.0'],
+  ['M5', 'User servers', 'The first user-space server and a device manager over IPC.', 'v0.5.0'],
+  ['M6', 'Devices and network', 'virtio and real NIC drivers as servers, a network stack.', null],
+  ['M7', 'Security runtime', 'An embedded scripting runtime and the first native tools.', null],
+] as const;
+
+const SETUP = `# macOS
+rustup target add x86_64-unknown-none
+brew install qemu xorriso
+
+# Debian, Ubuntu or WSL2 (install Rust from https://rustup.rs first)
+sudo apt install qemu-system-x86 xorriso ovmf git
+rustup target add x86_64-unknown-none
+
+# then, on any of them
+git clone https://github.com/seedon198/magnetite.git && cd magnetite
+cargo xtask run`;
+const COMMANDS = `cargo xtask test     # host tests for the workspace
+cargo xtask run      # build and boot in QEMU (--bios for legacy boot, --kvm on Linux)
+cargo xtask debug    # boot paused with a GDB stub`;
+const SERIAL = `[INFO] iommu: devices are confined
+[INFO] console[2]: root: the serial driver sends
+[INFO] pci: claimed 00:02.0
+[INFO] console[2]: root: the disk reads and writes
+[INFO] pci: claimed 00:03.0
+[INFO] console[2]: root: the network answered`;
+---
+<Base title="Magnetite" description="Magnetite is an open-source, capability-based x86-64 microkernel written from scratch in Rust. Pre-alpha, boots in QEMU, built as a foundation for security research tooling.">
+  <ProjectIntro
+    name="Magnetite"
+    tagline="A hardened, capability-based x86-64 microkernel, written from scratch in Rust. A small core to build security research work on."
+    facts={[
+      ['Kind', 'Microkernel'],
+      ['Language', 'Rust (no_std)'],
+      ['Licence', 'MIT'],
+      ['Status', 'Pre-alpha · v0.5.0'],
+    ]}
+    repo={REPO}
+    links={[
+      { label: 'Architecture decision records', href: `${REPO}/tree/main/docs/adr` },
+      { label: 'Roadmap', href: `${REPO}/blob/main/docs/roadmap.md` },
+    ]}
+  />
+
+  <section class="section wrap" aria-labelledby="status-heading">
+    <div class="section-head">
+      <h2 id="status-heading" class="hg-display">Status</h2>
+      <p class="hg-label">02 — Pre-alpha</p>
+    </div>
+    <div class="prose">
+      <p>Magnetite is pre-alpha. It boots on x86-64, with UEFI or BIOS, in QEMU only. Treat it as a project for research and testing, not for running anything real.</p>
+      <p>Releases lag the main branch. The latest is <a href={`${REPO}/releases/tag/v0.5.0`} {...ext}>v0.5.0</a>, and the changelog lists what has landed since.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="what-heading">
+    <div class="section-head">
+      <h2 id="what-heading" class="hg-display">What it is</h2>
+      <p class="hg-label">03 — A kernel, not an OS</p>
+    </div>
+    <div class="prose">
+      <p>Magnetite is a clean-slate microkernel. It is a kernel, not a full operating system. The privileged core stays as small as it can. Drivers, the network stack, filesystems and, in time, the security tools are meant to run as isolated, least-privilege servers in user space.</p>
+      <p>Two goals drive the design.</p>
+      <ul>
+        <li><strong>Hardened by construction.</strong> Rust, with unsafe code kept to a few audited places. Every resource is reached through an unforgeable capability, so a bug in a parser cannot reach the kernel or anything it was not handed.</li>
+        <li><strong>A foundation for security work.</strong> The long-term aim is a platform for security research work: packet access, sniffing, scanning and fuzzing, through native tools and an embedded scripting runtime (milestone M7).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="works-heading">
+    <div class="section-head">
+      <h2 id="works-heading" class="hg-display">What works today</h2>
+      <p class="hg-label">04 — Checked on every boot in QEMU</p>
+    </div>
+    <ul class="rows">
+      {WORKS.map(([name, text, adr]) => (
+        <li>
+          <p class="row-name">{name}</p>
+          <p>{text}{adr && <> <a href={`${ADR}/${adr[0]}`} {...ext}>{adr[1]}</a>.</>}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="missing-heading">
+    <div class="section-head">
+      <h2 id="missing-heading" class="hg-display">Not there yet</h2>
+      <p class="hg-label">05 — Still ahead</p>
+    </div>
+    <ul class="rows">
+      {MISSING.map(([name, text]) => (
+        <li>
+          <p class="row-name">{name}</p>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="arch-heading">
+    <div class="section-head">
+      <h2 id="arch-heading" class="hg-display">Architecture</h2>
+      <p class="hg-label">06 — How it is built</p>
+    </div>
+    <figure class="diagram">
+      <img src={`${IMG}/magnetite-architecture.svg`} width={DIAGRAMS.architecture[0]} height={DIAGRAMS.architecture[1]} alt={DIAGRAMS.architecture[2]} loading="lazy" />
+      <figcaption>User space, the syscall boundary, the kernel, the hardware crate and boot.</figcaption>
+    </figure>
+    <ul class="rows">
+      {CHOICES.map(([name, text, adr]) => (
+        <li>
+          <p class="row-name">{name}</p>
+          <p>{text} <a href={`${ADR}/${adr[0]}`} {...ext}>ADR {adr[1]}</a>.</p>
+        </li>
+      ))}
+    </ul>
+    <div class="prose">
+      <p>Every decision is recorded as an <a href={`${REPO}/tree/main/docs/adr`} {...ext}>architecture decision record</a>, with the alternatives that were considered.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="caps-heading">
+    <div class="section-head">
+      <h2 id="caps-heading" class="hg-display">Capabilities</h2>
+      <p class="hg-label">07 — Security model</p>
+    </div>
+    <div class="prose">
+      <p>A capability is an unforgeable handle to a kernel object, plus the rights over it. A task can do what its capabilities allow and nothing else. Objects are carved out of Untyped memory the task already holds, so the kernel never allocates on a task's behalf. Deriving a capability can only remove rights, never add them.</p>
+    </div>
+    <figure class="diagram">
+      <img src={`${IMG}/magnetite-capabilities.svg`} width={DIAGRAMS.capabilities[0]} height={DIAGRAMS.capabilities[1]} alt={DIAGRAMS.capabilities[2]} loading="lazy" />
+      <figcaption>A capability space, kernel objects, retype, attenuation and invocation.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section wrap" aria-labelledby="boot-heading">
+    <div class="section-head">
+      <h2 id="boot-heading" class="hg-display">Boot and memory</h2>
+      <p class="hg-label">08 — From firmware to user space</p>
+    </div>
+    <div class="prose">
+      <p>Limine loads the kernel at a randomised address. <code>_start</code> copies the boot information into a bootloader-neutral struct, and <code>kmain</code> brings the system up step by step, checking each protection as it goes.</p>
+    </div>
+    <figure class="diagram">
+      <img src={`${IMG}/magnetite-boot-sequence.svg`} width={DIAGRAMS['boot-sequence'][0]} height={DIAGRAMS['boot-sequence'][1]} alt={DIAGRAMS['boot-sequence'][2]} loading="lazy" />
+      <figcaption>The boot sequence, from firmware to the root server.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>The kernel half of every address space is identical, and user space is private to each task. No page is ever both writable and executable, and the kernel image lands at a new random base on every boot (KASLR).</p>
+    </div>
+    <figure class="diagram">
+      <img src={`${IMG}/magnetite-memory-layout.svg`} width={DIAGRAMS['memory-layout'][0]} height={DIAGRAMS['memory-layout'][1]} alt={DIAGRAMS['memory-layout'][2]} loading="lazy" />
+      <figcaption>The virtual address space.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section wrap" aria-labelledby="roadmap-heading">
+    <div class="section-head">
+      <h2 id="roadmap-heading" class="hg-display">Roadmap</h2>
+      <p class="hg-label">09 — M0 to M7</p>
+    </div>
+    <ul class="rows">
+      {MILESTONES.map(([id, name, goal, tag]) => (
+        <li>
+          <p class="row-name"><span class="mid">{id}</span> {name}</p>
+          <p>{goal}</p>
+          <p class="state">
+            {tag
+              ? <>Done · <a href={`${REPO}/releases/tag/${tag}`} {...ext}>{tag}</a></>
+              : id === 'M6' ? 'In progress' : 'Planned'}
+          </p>
+        </li>
+      ))}
+    </ul>
+    <div class="prose">
+      <p>The <a href={`${REPO}/blob/main/docs/roadmap.md`} {...ext}>roadmap</a> has the details and the hardening checklist.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="try-heading">
+    <div class="section-head">
+      <h2 id="try-heading" class="hg-display">Try it</h2>
+      <p class="hg-label">10 — Build and boot</p>
+    </div>
+    <div class="prose">
+      <p>Development works on macOS (Apple Silicon and Intel), Linux and Windows through WSL2. You do not need an x86 machine. <code>cargo xtask run</code> gives the machine an IOMMU, a small disk and a network card on QEMU's private network, so the drivers have something to drive.</p>
+    </div>
+    <CodeBlock label="Set up and boot" code={SETUP} />
+    <CodeBlock label="Other commands" code={COMMANDS} />
+    <div class="prose">
+      <p>The serial output shows the device checks and the drivers at work:</p>
+    </div>
+    <CodeBlock label="Serial output" code={SERIAL} />
+    <div class="prose">
+      <p>Full setup notes are in the <a href={`${REPO}/blob/main/docs/development-environment.md`} {...ext}>development environment guide</a>. Only run it on machines you control, for research and testing. To report a vulnerability, follow <a href={`${REPO}/blob/main/SECURITY.md`} {...ext}>SECURITY.md</a>.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="name-heading">
+    <div class="section-head">
+      <h2 id="name-heading" class="hg-display">Why "Magnetite"</h2>
+      <p class="hg-label">11 — The name</p>
+    </div>
+    <div class="prose">
+      <p>Magnetite (Fe₃O₄) is black iron oxide. It is a relative of rust, a dense and hard iron ore, and the lodestone people first navigated by. A small, hard core that everything else is oriented around is what this kernel is trying to be.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
+  .rows li { padding: 1.25rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
+  .rows p { margin: 0.35rem 0 0; color: var(--hg-stone-light); max-width: 48rem; }
+  .rows .row-name { margin: 0; font-weight: 500; color: var(--hg-bone); }
+  .rows .mid { font-family: var(--hg-font-mono); color: var(--hg-signal); margin-right: 0.5rem; }
+  .rows .state { font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; }
+  .prose code { font-family: var(--hg-font-mono); font-size: 0.875em; color: var(--hg-bone); }
+  .prose strong { font-weight: 500; }
+  .diagram { margin: 2rem 0; border: 1px solid var(--hg-stone-dark); background: var(--hg-ink); }
+  .diagram img { display: block; width: 100%; height: auto; }
+  .diagram figcaption { padding: 0.6rem 1rem; font-size: 0.8125rem; color: var(--hg-stone-light); }
+</style>
