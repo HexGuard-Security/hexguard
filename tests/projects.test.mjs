@@ -9,7 +9,7 @@ const decode = (html) => html.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&amp
 // Each project page adds one entry here.
 const PAGES = [
   { route: '/research/farsight/', repo: 'https://github.com/seedon198/Farsight', file: 'src/pages/research/farsight.astro' },
-  { route: '/research/magnetite/', repo: 'https://github.com/seedon198/magnetite', file: 'src/pages/research/magnetite.astro' },
+  { route: '/research/magnetite/', repo: 'https://github.com/seedon198/magnetite', file: 'src/pages/research/magnetite.astro', noImages: true },
   { route: '/research/hardware-hacking-starter-pack/', repo: 'https://github.com/seedon198/Hardware-Hacking-Starter-Pack', file: 'src/pages/research/hardware-hacking-starter-pack.astro', noImages: true },
   { route: '/research/dronesec-resources/', repo: 'https://github.com/seedon198/DroneSec-Resources', file: 'src/pages/research/dronesec-resources.astro', noImages: true },
 ];
@@ -65,9 +65,11 @@ test('farsight page covers talks, install, web UI and responsible use', () => {
 test('magnetite page covers status, diagrams, roadmap and how to try it', () => {
   const html = decode(readPage('/research/magnetite/'));
   for (const s of ['Pre-alpha', 'QEMU', 'v0.5.0', 'cargo xtask run', 'W^X', 'KASLR', 'IOMMU', 'M0', 'M6', 'M7', 'Fe₃O₄']) assert.ok(html.includes(s), s);
-  for (const d of ['architecture', 'capabilities', 'boot-sequence', 'memory-layout']) {
-    assert.match(html, new RegExp(`<img[^>]*magnetite-${d}\\.svg[^>]*width="\\d+"[^>]*height="\\d+"|<img[^>]*width="\\d+"[^>]*height="\\d+"[^>]*magnetite-${d}\\.svg`), d);
+  const diagrams = html.match(/<svg[^>]*role="img"[\s\S]*?<\/svg>/g) ?? [];
+  for (const d of ['Magnetite architecture', 'Capability model', 'Boot sequence', 'Virtual address space']) {
+    assert.equal(diagrams.filter((s) => s.includes(`aria-label="${d}`)).length, 1, d);
   }
+  for (const s of diagrams) assert.doesNotMatch(s, /#[0-9a-f]{6}\b|apple-system|ui-monospace/i, 'diagrams use the site tokens');
   assert.ok(!html.includes('boot.gif'));
   assert.ok(html.includes('href="https://github.com/seedon198/magnetite/tree/main/docs/adr"'));
 });

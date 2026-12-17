@@ -59,8 +59,8 @@ const KEYS = [
 const SHOTS = [
   ['scan', 960, 391, 'The Farsight web interface: a scan form for a domain, with live module progress and stat tiles.', 'Start a scan and watch each module report progress.'],
   ['graph', 960, 468, 'The Farsight web interface showing an attack-surface graph of a domain and the assets linked to it.', 'The attack-surface graph.'],
-  ['typosquat', 960, 457, 'The Farsight web interface showing a grid of look-alike domains with a risk score for each.', 'The typosquat watch grid.'],
-  ['report', 960, 580, 'The Farsight web interface showing a finished report in the browser, with Markdown and PDF download.', 'The report, with Markdown and PDF download.'],
+  ['typosquat', 960, 456, 'The Farsight web interface showing a grid of look-alike domains with a risk score for each.', 'The typosquat watch grid.'],
+  ['report', 960, 579, 'The Farsight web interface showing a finished report in the browser, with Markdown and PDF download.', 'The report, with Markdown and PDF download.'],
 ] as const;
 
 const RELEASES = [
@@ -169,6 +169,7 @@ python -m farsight web`;
         </figure>
       ))}
     </div>
+    <p class="shots-note">Screenshots recoloured to match this site. Farsight itself has a light interface.</p>
   </section>
 
   <section class="section wrap" aria-labelledby="start-heading">
@@ -217,6 +218,7 @@ python -m farsight web`;
   .rows .where { color: var(--hg-stone-light); }
   .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; }
   .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+  .shots-note { margin: 1rem 0 0; font-size: 0.8125rem; color: var(--hg-stone-light); }
   .release { margin: 0 0 0.5rem; font-family: var(--hg-font-mono); font-weight: 500; font-size: 0.875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-signal); }
   @media (max-width: 719px) {
     .two, .shots { grid-template-columns: 1fr; }

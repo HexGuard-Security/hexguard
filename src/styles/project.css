@@ -9,7 +9,7 @@
 .row-title:hover { color: var(--hg-signal); }
 .row-title span { color: var(--hg-signal); }
 .fig { margin: 0; border: 1px solid var(--hg-stone-dark); background: var(--hg-ink); }
-.fig img { display: block; width: 100%; height: auto; }
+.fig img, .fig svg { display: block; width: 100%; height: auto; }
 .fig figcaption { padding: 0.6rem 1rem; font-size: 0.8125rem; color: var(--hg-stone-light); }
 /* Numbered list of groups, each with a head and a grid of items. */
 .steps { list-style: none; margin: 2rem 0 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }

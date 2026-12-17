@@ -3,12 +3,15 @@
 // Re-check this page against the repo when a new release ships.
 import CodeBlock from '../../components/CodeBlock.astro';
 import ProjectIntro from '../../components/ProjectIntro.astro';
+import architecture from '../../diagrams/magnetite-architecture.svg?raw';
+import bootSequence from '../../diagrams/magnetite-boot-sequence.svg?raw';
+import capabilities from '../../diagrams/magnetite-capabilities.svg?raw';
+import memoryLayout from '../../diagrams/magnetite-memory-layout.svg?raw';
 import Base from '../../layouts/Base.astro';
 import '../../styles/project.css';
 
 const REPO = 'https://github.com/seedon198/magnetite';
 const ADR = `${REPO}/blob/main/docs/adr`;
-const IMG = '/images/research';
 const ext = { target: '_blank', rel: 'noopener' };
 
 const WORKS = [
@@ -42,12 +45,14 @@ const CHOICES = [
   ['Build', 'Cargo and xtask. A Rust task runner wraps the ISO, run and debug steps.', ['0005-build-system.md', '0005']],
 ] as const;
 
+// Inlined so the diagrams use the page's colours and fonts (scripts/theme-research-images.mjs).
+const label = (svg: string, text: string) => svg.replace(/aria-label="[^"]*"/, `aria-label="${text}"`).replace(/<title>.*?<\/title>/, '');
 const DIAGRAMS = {
-  architecture: [880, 614, 'Magnetite architecture: user space, the syscall boundary, the kernel, hal, and boot.'],
-  capabilities: [880, 506, "Capability model: a task's capability space points at kernel objects, objects are retyped out of Untyped memory, a derived capability has fewer rights, and every action is a rights-checked invoke."],
-  'boot-sequence': [880, 818, "Boot sequence: firmware, Limine, _start, then kmain's numbered steps, then the root server."],
-  'memory-layout': [880, 580, 'Virtual address space: kernel image with W^X sections in the KASLR window, kernel heap, LAPIC page, HHDM, the non-canonical hole, user space, and the unmapped NULL page.'],
-} as const;
+  architecture: label(architecture, 'Magnetite architecture: user space, the syscall boundary, the kernel, hal, and boot.'),
+  capabilities: label(capabilities, "Capability model: a task's capability space points at kernel objects, objects are retyped out of Untyped memory, a derived capability has fewer rights, and every action is a rights-checked invoke."),
+  bootSequence: label(bootSequence, "Boot sequence: firmware, Limine, _start, then kmain's numbered steps, then the root server."),
+  memoryLayout: label(memoryLayout, 'Virtual address space: kernel image with W^X sections in the KASLR window, kernel heap, LAPIC page, HHDM, the non-canonical hole, user space, and the unmapped NULL page.'),
+};
 
 const MILESTONES = [
   ['M0', 'Foundation', 'Bare-metal Rust build, Limine boot, serial output, xtask, CI.', 'v0.0.1'],
@@ -160,7 +165,7 @@ const SERIAL = `[INFO] iommu: devices are confined
       <p class="hg-label">06 — How it is built</p>
     </div>
     <figure class="fig diagram">
-      <img src={`${IMG}/magnetite-architecture.svg`} width={DIAGRAMS.architecture[0]} height={DIAGRAMS.architecture[1]} alt={DIAGRAMS.architecture[2]} loading="lazy" />
+      <Fragment set:html={DIAGRAMS.architecture} />
       <figcaption>User space, the syscall boundary, the kernel, the hardware crate and boot.</figcaption>
     </figure>
     <ul class="rows">
@@ -185,7 +190,7 @@ const SERIAL = `[INFO] iommu: devices are confined
       <p>A capability is an unforgeable handle to a kernel object, plus the rights over it. A task can do what its capabilities allow and nothing else. Objects are carved out of Untyped memory the task already holds, so the kernel never allocates on a task's behalf. Deriving a capability can only remove rights, never add them.</p>
     </div>
     <figure class="fig diagram">
-      <img src={`${IMG}/magnetite-capabilities.svg`} width={DIAGRAMS.capabilities[0]} height={DIAGRAMS.capabilities[1]} alt={DIAGRAMS.capabilities[2]} loading="lazy" />
+      <Fragment set:html={DIAGRAMS.capabilities} />
       <figcaption>A capability space, kernel objects, retype, attenuation and invocation.</figcaption>
     </figure>
   </section>
@@ -199,14 +204,14 @@ const SERIAL = `[INFO] iommu: devices are confined
       <p>Limine loads the kernel at a randomised address. <code>_start</code> copies the boot information into a bootloader-neutral struct, and <code>kmain</code> brings the system up step by step, checking each protection as it goes.</p>
     </div>
     <figure class="fig diagram">
-      <img src={`${IMG}/magnetite-boot-sequence.svg`} width={DIAGRAMS['boot-sequence'][0]} height={DIAGRAMS['boot-sequence'][1]} alt={DIAGRAMS['boot-sequence'][2]} loading="lazy" />
+      <Fragment set:html={DIAGRAMS.bootSequence} />
       <figcaption>The boot sequence, from firmware to the root server.</figcaption>
     </figure>
     <div class="prose">
       <p>The kernel half of every address space is identical, and user space is private to each task. No page is ever both writable and executable, and the kernel image lands at a new random base on every boot (KASLR).</p>
     </div>
     <figure class="fig diagram">
-      <img src={`${IMG}/magnetite-memory-layout.svg`} width={DIAGRAMS['memory-layout'][0]} height={DIAGRAMS['memory-layout'][1]} alt={DIAGRAMS['memory-layout'][2]} loading="lazy" />
+      <Fragment set:html={DIAGRAMS.memoryLayout} />
       <figcaption>The virtual address space.</figcaption>
     </figure>
   </section>
