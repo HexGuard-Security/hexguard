@@ -22,6 +22,7 @@ const ext = { target: '_blank', rel: 'noopener' };
       <a href="#drawing-board">On the drawing board</a>
       <a href="#targets">Practice targets</a>
       <a href="#open-source">Open source</a>
+      <a href="#astronomy">Astronomy</a>
     </nav>
     </div>
     <HeroArt scene="glitch" coord="FAULT INJECTION · TAP TO FIRE" />
@@ -162,6 +163,20 @@ const ext = { target: '_blank', rel: 'noopener' };
       ))}
     </div>
   </section>
+  <section class="section wrap" id="astronomy" aria-labelledby="astro-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="astro-heading">Astronomy</h2>
+      <p class="hg-label">06 — Observational data</p>
+    </div>
+    <article class="project observatory">
+      <img src="/images/research/exoseeker.webp" width="1440" height="1100" loading="lazy" alt="ExoSeeker showing a dip in the brightness of WASP-18" />
+      <div class="project-body">
+        <h3 class="hg-display"><a href="/research/exoseeker/">ExoSeeker Observatory</a></h3>
+        <p class="tagline">A planet crossing a star can leave a repeating dip in its brightness. So can a pair of stars eclipsing each other. ExoSeeker tests how well a search can tell them apart using NASA’s TESS observations.</p>
+        <p class="links"><a class="text-link" href="/research/exoseeker/">Explore ExoSeeker →</a></p>
+      </div>
+    </article>
+  </section>
 </Base>
 
 <style>
@@ -226,6 +241,10 @@ const ext = { target: '_blank', rel: 'noopener' };
   .targets .labs { margin-top: auto; padding-top: 1rem; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hg-signal); }
   .all { margin: 2.5rem 0 0; }
 
+  @media (min-width: 900px) {
+    .project.observatory { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+    .project.observatory img { aspect-ratio: auto; border: 0; }
+  }
   .projects { display: grid; gap: 1.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .project { border: 1px solid var(--hg-stone-dark); display: flex; flex-direction: column; }
   .project > img { width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-bottom: 1px solid var(--hg-stone-dark); }
