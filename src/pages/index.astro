@@ -1,4 +1,5 @@
 ---
+import Talks from '../components/Talks.astro';
 import Teardown from '../components/Teardown.astro';
 import HwdojoBlock from '../components/HwdojoBlock.astro';
 import { TOOLS } from '../data/arsenal';
@@ -23,11 +24,12 @@ const featured = TOOLS.find((t) => t.featured)!;
     </div>
   </section>
 
+  <Talks />
   <HwdojoBlock />
 
   <section class="section wrap" aria-labelledby="research-heading">
     <div class="section-head">
-      <p class="hg-label">03 — Research</p>
+      <p class="hg-label">04 — Research</p>
       <a class="text-link" href="/research/">All research →</a>
     </div>
     <article class="featured">
@@ -43,13 +45,22 @@ const featured = TOOLS.find((t) => t.featured)!;
 
   <section class="section about-strip">
     <div class="wrap about-grid">
-      <p class="hg-label">04 — About</p>
+      <p class="hg-label">05 — About</p>
       <div>
         <p class="big">HexGuard Security is a small team in Bengaluru. We began in 2020 doing hardware and software security work for companies; now everything we learned goes into education, and into open tools anyone can study.</p>
         <a class="text-link" href="/about/">About HexGuard →</a>
       </div>
     </div>
   </section>
+
+<script>
+  import { setupTalks } from '../scripts/talks';
+  import { startTeardown } from '../scripts/teardown';
+  const root = document.querySelector<HTMLElement>('[data-teardown]');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (root) startTeardown(root, still);
+  setupTalks();
+</script>
 </Base>
 
 <style>
