@@ -93,3 +93,12 @@ test('ExoSeeker is reachable from Astronomy and explains its validation scope', 
   assert.ok(html.includes('href="https://github.com/seedon198/exoseeker"'));
   assert.match(html, /No new planet is claimed/);
 });
+
+test('ExoSeeker includes the transit controls, full-size observations and trial denominators', () => {
+  const html = readPage('/research/exoseeker/');
+  assert.equal(html.match(/type="radio"/g)?.length, 3);
+  const images = [...html.matchAll(/src="(\/images\/research\/exoseeker[^"]*\.webp)"/g)];
+  assert.equal(new Set(images.map(m => m[1])).size, 9);
+  for (const [, src] of images) assert.ok(html.includes(`href="${src}"`));
+  for (const max of [640, 542, 1000]) assert.ok(html.includes(`max="${max}"`));
+});
