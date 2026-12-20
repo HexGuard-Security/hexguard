@@ -66,3 +66,14 @@ test('the hero script respects reduced motion and pauses when not visible', () =
   assert.match(js, /IntersectionObserver/);
   assert.match(js, /visibilitychange/);
 });
+
+test('conference carousel links each session and credits Cloudrift on both slides', () => {
+  const talks = home().split('id="talks"')[1].split('</section>')[0];
+  const slides = talks.match(/<article\b[^>]*>[\s\S]*?<\/article>/g) ?? [];
+  assert.equal(slides.length, 5);
+  assert.equal(slides.filter(s => s.includes('Cloudrift')).length, 2);
+  for (const slide of slides) {
+    assert.match(slide, /href="https:\/\/(blackhat.com|www.appsecvillage.com)\//);
+    if (slide.includes('Cloudrift')) assert.match(slide, /Developed by Hare Krishan. Presented by HexGuard./);
+  }
+});

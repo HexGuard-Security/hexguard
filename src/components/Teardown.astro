@@ -10,12 +10,6 @@ import mark from '../assets/brand/hexguard-mark-signal.svg';
   <p class="coord" data-coord>0x00 · HEXGUARD</p>
 </div>
 
-<script>
-  import { startTeardown } from '../scripts/teardown';
-  const root = document.querySelector<HTMLElement>('[data-teardown]');
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (root) startTeardown(root, still);
-</script>
 
 <style>
   .art { position: relative; justify-self: end; width: min(100%, 36rem); }
