@@ -10,8 +10,6 @@ HexGuard no longer sells pentests, VAPT or any assessment work. It now does **ed
 - **Education:** HWDOJO, a browser-based hardware hacking training platform.
 - **Research:** hardware tools the company designs itself (SHURIKEN Mk.I, a fault-injection glitcher, the Dojo Probe, practice target boards), all published in HWDOJO's Arsenal.
 
-The old site (repo `hexguard-security.github.io`, Eleventy) was a consultancy site, and it went offline when that repo was deleted. It has been restored only as a source of facts. None of its sales content carries over.
-
 **Who visits:** learners checking who runs HWDOJO, partners and press, and anyone looking up the company. **What success looks like:** visitors understand within seconds that HexGuard makes hardware security education and tools, and click through to HWDOJO. The company details (legal name, CIN, address) are correct and easy to find.
 
 ## Goals
@@ -38,7 +36,7 @@ The old site (repo `hexguard-security.github.io`, Eleventy) was a consultancy si
 
 ## Constraints
 
-- GitHub Pages, custom domain `hexguard.net` (CNAME carried over from the old repo).
+- GitHub Pages, custom domain `hexguard.net`.
 - The brand rules in `hexguard-brand/README.md`:
   - **Colours:** Ink `#121212`, Bone `#EDE9E1`, Paper `#F7F5F0`, Signal `#FF5A1F` (one or two touches per layout, never small text on Bone), Stone dark `#4D4840`, Stone light `#A39C90`.
   - **Type:** Archivo ExtraBold 800, width 75, capitals, for display text; IBM Plex Mono 400/500 for labels and body detail.
@@ -54,29 +52,21 @@ The old site (repo `hexguard-security.github.io`, Eleventy) was a consultancy si
 | | Eleventy, reusing the old setup (`docs/` committed) | Closest to what existed and needs no workflow. But generated HTML gets committed, and it adds a second toolchain next to hwdojo's Astro. |
 | | Hand-written HTML and CSS | Nothing to build, but the header and footer are duplicated across about 7 files. |
 
-The user chose Astro.
-
 ## Decided
 
 ### Stack and deploy
 - Astro 7.4.x with `output: 'static'` and `site: 'https://hexguard.net'`. No UI framework and no client-side JavaScript, except a small inline-free script for the mobile menu if one is needed (see the header section below).
 - Fonts are self-hosted with `@fontsource-variable/archivo` (which includes the width axis) and `@fontsource/ibm-plex-mono` (400 and 500).
 - `.github/workflows/deploy.yml`: on push to `main` (and manual dispatch), it sets up pnpm and Node 26, installs, runs `pnpm test` (which builds first), uploads `dist/` with `actions/upload-pages-artifact` and deploys with `actions/deploy-pages`.
-- The repo's Pages source is set to **GitHub Actions** with the custom domain `hexguard.net`, through the API (the builder does this). `public/CNAME` contains `hexguard.net`.
-- **Domain state, checked 2026-12-14:**
-  - The old repo `hexguard-security.github.io` has been restored, but its Pages is **off**, so the new repo can claim the domain.
-  - `hexguard.net` resolves through a **Cloudflare** proxy (104.21.x / 172.67.x), which already forwards to GitHub Pages; that's why it shows GitHub's "Site not found" page now.
-  - Cloudflare terminates TLS, so don't depend on GitHub's "Enforce HTTPS", which may be unavailable behind the proxy.
-  - Launch is done when `https://hexguard.net` serves the new home page.
+- GitHub Pages publishes the site from **GitHub Actions**. The custom domain in `public/CNAME` must match `hexguard.net`.
 
 ### Brand assets
 - Copy from `hexguard-brand` into this repo. Don't use a git submodule: it keeps the build simple, and the assets change rarely.
   - `tokens/colors.css` becomes `src/styles/tokens.css`, with the Google Fonts `@import` line removed.
   - Everything in `favicon/` goes to `public/`. The contents of `head-snippet.html` go in the base layout.
   - Logos, saved to `src/assets/brand/`:
-    - From `~/Documents/dev/hexguard-security/hexguard-brand/logo/svg/`: `hexguard-lockup-horizontal-color-on-dark.svg`, `hexguard-lockup-horizontal-color-on-light.svg` and `hexguard-mark-signal.svg`.
-    - From `~/Documents/dev/hwdojo/hwdojo-brand/logo/svg/`: `hwdojo-lockup-horizontal-endorsed-color-on-dark.svg`, for the HWDOJO block on a dark (Ink) section.
-  - Both brand repos are public: github.com/HexGuard-Security/hexguard-brand and github.com/HexGuard-Security/hwdojo-brand.
+    - From [hexguard-brand/logo/svg](https://github.com/HexGuard-Security/hexguard-brand/tree/main/logo/svg): `hexguard-lockup-horizontal-color-on-dark.svg`, `hexguard-lockup-horizontal-color-on-light.svg` and `hexguard-mark-signal.svg`.
+    - From [hwdojo-brand/logo/svg](https://github.com/HexGuard-Security/hwdojo-brand/tree/main/logo/svg): `hwdojo-lockup-horizontal-endorsed-color-on-dark.svg`, for the HWDOJO block on a dark (Ink) section.
   - Social card: `hexguard-github-social-preview-1280x640.png` is used as the `og:image` and `twitter:image`.
 - Theme: dark by default (Ink background, Bone text, Signal accents), matching the brand sheet's primary lockup. Some sections use Paper or Bone backgrounds for rhythm. A light-mode toggle is out of scope.
 
@@ -104,7 +94,7 @@ The user chose Astro.
 ### Page content
 
 **Home**
-1. **Hero.** Label in mono: `HARDWARE · FIRMWARE · PRODUCT SECURITY`. Headline in display type, for example "WE TEACH AND RESEARCH THE SECURITY OF PHYSICAL DEVICES." The builder may refine the wording, but the meaning stays. Primary link: Explore HWDOJO (hwdojo.com). Secondary link: See our research.
+1. **Hero.** Label in mono: `HARDWARE · FIRMWARE · PRODUCT SECURITY`. Headline in display type, for example "WE TEACH AND RESEARCH THE SECURITY OF PHYSICAL DEVICES." Primary link: Explore HWDOJO (hwdojo.com). Secondary link: See our research.
 2. **HWDOJO block:** the HWDOJO endorsed lockup and the line "The hardware hacker's workbench. Open a real board in your browser, and learn to take it apart."
    - Stats: 20 Paths · 107 Lessons · 20 Labs · nothing to install.
    - Three points: the Bench (an emulated board running real firmware with emulated tools), Paths from your first multimeter reading through firmware analysis, and Certified Hardware Hacker (CHH).
@@ -127,7 +117,7 @@ The user chose Astro.
 
 **About**
 - Mission: make hardware security learnable by anyone with a browser, and build the open tools that go with it.
-- History, one line only, as the user approved: "HexGuard began in 2020 doing hardware and software security work for companies, and now puts everything it learned into education and research." No engagement counts, client stories or certification lists.
+- Keep the company history to one sentence. "HexGuard began in 2020 doing hardware and software security work for companies, and now puts everything it learned into education and research." No engagement counts, client stories or certification lists.
 - **Team:** seven people, all shown as "Team member" with no individual roles. They are listed alphabetically by first name, so the order implies no hierarchy:
   - Adlin Seedon D'Souza
   - Franveen Deepak D'Souza
@@ -137,7 +127,7 @@ The user chose Astro.
   - Prashant KV
   - Sanju Patil
 
-  Names only: no photos, bios or links, since none were supplied. Each person gets a typographic tile with a monogram in place of a photo. Store the list in `src/data/team.ts` so it's easy to edit.
+  List names without photos, bios or links. Each person gets a typographic tile with a monogram in place of a photo. Store the list in `src/data/team.ts` so it's easy to edit.
 - Company facts: HexGuard Security (OPC) Private Limited · CIN U62011KA2025OPC196911 · No 11, Mourya Layout, Vartur, Bengaluru 560087, Karnataka, India.
 
 **Contact.** No form; mailto links only.
@@ -166,24 +156,19 @@ The user chose Astro.
 
 ### Repo hygiene
 - `.gitignore` covers `node_modules`, `dist` and `.astro`.
-- Rewrite the `README.md` to cover local development, testing and how deploys work.
+- Document local development, tests and deployment in `README.md`.
 - No AI-assistant config files or folders, and no AI attribution anywhere.
 
-### After launch
-- Archive the old repo `hexguard-security.github.io` (it becomes read-only and stays as a record). Don't delete it.
-- The org profile README's hexguard.net links will work again.
-
-## Left to the builder
+## Layout and implementation
 - Exact layout, spacing, grid and section composition, within the brand rules. Aim for the brand sheet's look: a technical spec sheet with hairline rules, numbered mono labels (`01 —`), generous space, and big condensed display type.
 - Final wording of the copy, within the meaning set out above.
 - The mobile menu: CSS-only if it works well, otherwise a small script from an external file (no inline scripts).
 - Component structure inside `src/`.
 
-## Calls made by the designer (not decided by the user)
+## Design decisions
 - Astro version, pnpm and Node 26 match hwdojo. Fonts are self-hosted with Fontsource.
 - Brand assets are copied into the repo rather than added as a submodule.
 - Dark theme by default, with no light-mode toggle.
 - The team is listed alphabetically by first name, with monogram tiles and no photos.
 - Facebook is included because it was on the old site.
-- The old repo is archived after launch, not deleted.
 - Privacy and Terms are short new texts, not adapted from the old ones.

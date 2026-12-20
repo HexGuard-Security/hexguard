@@ -4,7 +4,7 @@ Date: 2026-12-16 · Repo: `HexGuard-Security/hexguard` · Pages: `hexguard.net/r
 
 ## Intent
 
-The Research page's "05 — Software and guides" section shows four open-source projects as short cards that link out to GitHub. The owner wants each project to have its own page on hexguard.net with detailed information about the project, taken from its GitHub repo. A visitor (or someone sent a link after a talk) should be able to understand what the project is, what it does, how it works, where it stands, and how to start using it, without leaving hexguard.net.
+Each project in the Research page’s “Software and guides” section gets a page on hexguard.net, based on its GitHub repository. Visitors can learn what the project does, how it works, its current status and how to get started.
 
 The four projects, all MIT licensed, all on Adlin Seedon D'Souza's GitHub account (`seedon198`):
 
@@ -18,7 +18,7 @@ The four projects, all MIT licensed, all on Adlin Seedon D'Souza's GitHub accoun
 ## Goals
 
 - One page per project at `/research/farsight/`, `/research/magnetite/`, `/research/hardware-hacking-starter-pack/` and `/research/dronesec-resources/`.
-- Each page detailed and shaped to its own project (the owner chose hand-built pages over a shared template or longer cards).
+- Tailor the layout and level of detail to each project.
 - The Research page cards link to the new pages.
 - Everything served from hexguard.net, in the site's existing look.
 
@@ -27,7 +27,7 @@ The four projects, all MIT licensed, all on Adlin Seedon D'Souza's GitHub accoun
 - Copying whole documentation sets. Farsight's docs live at farsight.click, the Starter Pack's chapters on GitHub and hw101.me, Magnetite's ADRs and architecture docs in its repo. The pages summarise and link to them.
 - Moving the repos into the HexGuard-Security organisation.
 - Automatic syncing from GitHub. The pages are written by hand, like `src/data/arsenal.ts`.
-- A canvas hero on these pages (see Builder's calls).
+- A canvas hero on these pages (see [Design decisions](#design-decisions)).
 
 ## Anti-goals
 
@@ -114,9 +114,7 @@ Every image gets alt text, a width and a height, as the research tests already r
 - No raw email addresses (none are needed on these pages).
 - All links to other hosts open in a new tab with `rel="noopener"`.
 
-## Builder's calls
-
-These were decided while writing this design, not by the owner:
+## Design decisions
 
 - The URLs sit under `/research/`.
 - There are no canvas heroes on project pages; each page leads with its own imagery or a code block. The hero scenes belong to the top-level pages.
@@ -124,7 +122,7 @@ These were decided while writing this design, not by the owner:
 - Small shared components for the intro, the facts and links block, and code blocks; everything else is written per page.
 - Images are converted to WebP with whatever local tool is available (`cwebp` or `sips`); if neither is available, PNG is acceptable.
 
-## Left to the builder
+## Layout and implementation
 
 - Exact wording, kept plain and in the site's voice (short sentences, no marketing language).
 - Layout details within each page, following the patterns already on the Research and profile pages.
