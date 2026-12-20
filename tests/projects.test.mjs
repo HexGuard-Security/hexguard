@@ -8,6 +8,7 @@ const decode = (html) => html.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&amp
 
 // Each project page adds one entry here.
 const PAGES = [
+  { route: '/research/orbit/', repo: 'https://github.com/seedon198/orbit', file: 'src/pages/research/orbit.astro', section: 'earth-observation', checked: '2026-12-20' },
   { route: '/research/farsight/', repo: 'https://github.com/seedon198/Farsight', file: 'src/pages/research/farsight.astro' },
   { route: '/research/magnetite/', repo: 'https://github.com/seedon198/magnetite', file: 'src/pages/research/magnetite.astro', noImages: true },
   { route: '/research/hardware-hacking-starter-pack/', repo: 'https://github.com/seedon198/Hardware-Hacking-Starter-Pack', file: 'src/pages/research/hardware-hacking-starter-pack.astro', noImages: true },
@@ -20,7 +21,7 @@ for (const p of PAGES) {
     assert.equal(html.match(/<h1\b/g)?.length, 1);
     assert.ok(html.includes(`href="${p.repo}"`));
     assert.ok(html.includes('href="/team/adlin-seedon-dsouza/"'));
-    assert.ok(html.includes('href="/research/#open-source"'));
+    assert.ok(html.includes(`href="/research/#${p.section ?? 'open-source'}"`));
   });
 
   test(`${p.route} is linked from the Research page`, () => {
@@ -43,7 +44,7 @@ for (const p of PAGES) {
 
   test(`${p.route} source names its repo and when the content was taken`, () => {
     const src = readFileSync(p.file, 'utf8').slice(0, 600);
-    assert.ok(src.includes(p.repo) && src.includes('2026-12-16'));
+    assert.ok(src.includes(p.repo) && src.includes(p.checked ?? '2026-12-16'));
   });
 }
 
@@ -88,7 +89,7 @@ test('dronesec page covers the learning path, topics and the legal note', () => 
   assert.match(html, /legal/i);
 });
 
-test("Adlin's profile links to the four project pages", () => {
+test("Adlin's profile links to the project pages", () => {
   const html = readPage('/team/adlin-seedon-dsouza/');
   for (const p of PAGES) assert.ok(html.includes(`href="${p.route}"`), p.route);
 });
@@ -99,4 +100,20 @@ test("the Farsight page and Adlin's profile list the same Farsight talks", () =>
   const onPage = talks('/research/farsight/');
   assert.ok(onPage.length >= 3, `only ${onPage.length} talks found`);
   assert.deepEqual(talks('/team/adlin-seedon-dsouza/'), onPage);
+});
+
+test('Orbit explains overlap, cloud coverage, scene selection and local access', () => {
+  const html = readPage('/research/orbit/');
+  for (const label of ['full', 'partial', 'none']) {
+    assert.ok(html.includes(`value="${label}"`), label);
+  }
+  for (const text of ['4% cloud', '12% cloud', '250 recent scenes', 'PLANET_API_KEY', '127.0.0.1:5000']) {
+    assert.ok(html.includes(text), text);
+  }
+  for (const image of ['live', 'filters']) {
+    assert.ok(html.includes(`href="/images/research/orbit-${image}.webp"`));
+  }
+  assert.ok(html.includes('https://hexguard.net/images/research/orbit-social.png'));
+  assert.ok(existsSync(join(DIST, 'images/research/orbit-social.png')));
+  assert.doesNotMatch(html, /seedon198\.github\.io|Aral Sea/i);
 });
