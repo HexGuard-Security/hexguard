@@ -90,5 +90,6 @@ test('ExoSeeker is reachable from Astronomy and explains its validation scope', 
   assert.ok(page().includes('href="/research/exoseeker/"'));
   assert.ok(html.includes('href="/research/#astronomy"'));
   assert.match(html, /<h1[^>]*>ExoSeeker Observatory<\/h1>/);
+  assert.ok(html.includes('href="https://github.com/seedon198/exoseeker"'));
   assert.match(html, /No new planet is claimed/);
 });

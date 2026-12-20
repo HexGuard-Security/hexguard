@@ -8,7 +8,10 @@ import '../../styles/project.css';
     <p class="hg-label">01 — Research · Astronomy</p>
     <h1 class="hg-display">ExoSeeker Observatory</h1>
     <p class="lede">What makes a star dim on a regular schedule? ExoSeeker searches brightness measurements from NASA’s Transiting Exoplanet Survey Satellite (TESS) for repeating dips, then lets you inspect each one.</p>
-    <a class="text-link" href="/research/#astronomy">← Back to Research</a>
+    <div class="links">
+      <a class="text-link" href="https://github.com/seedon198/exoseeker" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="text-link" href="/research/#astronomy">← Back to Research</a>
+    </div>
   </section>
 
   <section class="section wrap" aria-labelledby="signal">
@@ -43,7 +46,7 @@ import '../../styles/project.css';
 </Base>
 <style>
   .intro h1 { overflow-wrap: anywhere; font-size: clamp(2rem, 8vw, 6rem); }
-  .text-link { display: inline-block; margin-top: 1.5rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; margin-top: 1.5rem; }
   .fig { margin-top: 2rem; }
   .fig a { display: block; cursor: zoom-in; }
   h3 { margin-top: 2rem; font-size: .8rem; color: var(--hg-signal); }
