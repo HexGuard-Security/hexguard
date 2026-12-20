@@ -84,3 +84,12 @@ test('every research image is local, exists, has alt text and a size', () => {
 test('research headline is the approved wording', () => {
   assert.match(page(), /<h1[^>]*>Open tools for hardware security research<\/h1>/);
 });
+
+test('ExoSeeker is reachable from Astronomy and explains its validation scope', () => {
+  const html = readPage('/research/exoseeker/');
+  assert.ok(page().includes('href="/research/exoseeker/"'));
+  assert.ok(html.includes('href="/research/#astronomy"'));
+  assert.match(html, /<h1[^>]*>ExoSeeker Observatory<\/h1>/);
+  assert.ok(html.includes('href="https://github.com/seedon198/exoseeker"'));
+  assert.match(html, /No new planet is claimed/);
+});
