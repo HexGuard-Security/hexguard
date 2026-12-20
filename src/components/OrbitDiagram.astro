@@ -1,0 +1,122 @@
+<fieldset>
+  <legend class="visually-hidden">Position the search area relative to a satellite scene</legend>
+  <svg viewBox="0 0 520 414" role="img" aria-label="A satellite images a strip of coastline. The orange footprint shows what the scene covers. The white outline marks the search area.">
+    <defs>
+      <pattern id="orbit-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="1" fill="var(--hg-stone-dark)"/>
+      </pattern>
+      <pattern id="orbit-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+        <path d="M1 0v5" stroke="var(--hg-stone-light)" stroke-width="1.25"/>
+      </pattern>
+      <pattern id="orbit-cells" x="4" width="10" height="9" patternUnits="userSpaceOnUse">
+        <rect width="10" height="9" fill="var(--hg-signal)" fill-opacity=".15" stroke="var(--hg-signal)"/>
+      </pattern>
+      <radialGradient id="orbit-air" gradientUnits="userSpaceOnUse" cx="345" cy="876" r="666">
+        <stop offset=".78" stop-color="var(--hg-signal)" stop-opacity="0"/>
+        <stop offset=".98" stop-color="var(--hg-signal)" stop-opacity=".13"/>
+        <stop offset="1" stop-color="var(--hg-signal)" stop-opacity=".6"/>
+      </radialGradient>
+      <linearGradient id="orbit-swath" x1="0" y1="0" x2="0" y2="1">
+        <stop stop-color="var(--hg-signal)" stop-opacity=".05"/>
+        <stop offset="1" stop-color="var(--hg-signal)" stop-opacity=".43"/>
+      </linearGradient>
+      <clipPath id="orbit-horizon"><circle cx="345" cy="876" r="666"/></clipPath>
+      <g id="orbit-wing" stroke-width="1.4">
+        <path d="M23-4h24v7H23zM33-4v7m5-7v7"/>
+        <g transform="skewX(10)">
+          <path d="M41-21h126v42H41z"/>
+          <path fill="url(#orbit-cells)" stroke="var(--hg-signal)" d="M44-18h120v36H44z"/>
+          <path d="M84-21v42m40-42v42" stroke="var(--hg-void)" stroke-width="5"/>
+          <path d="M84-21v42m40-42v42"/>
+        </g>
+      </g>
+    </defs>
+
+    <path d="M0 0h520v354H0z" fill="url(#orbit-dots)"/>
+    <g fill="none" stroke="var(--hg-stone-light)">
+      <path d="M0 196Q235 61 520 70"/>
+      <path d="M0 209Q235 74 520 83" stroke-dasharray="4 6" opacity=".65"/>
+      <path d="M456 70V30h-27"/>
+      <path d="M34 52h16M42 44v16m421 100h16m-8-8v16"/>
+    </g>
+    <text x="425" y="30" text-anchor="end" fill="var(--hg-bone)" font-size="17">Flight path</text>
+    <g fill="var(--hg-signal)">
+      <circle cx="456" cy="70" r="4"/>
+      <circle cx="33" cy="178" r="4"/>
+    </g>
+
+    <svg width="520" height="354">
+      <circle cx="345" cy="876" r="675" fill="none" stroke="var(--hg-signal)" stroke-dasharray="1 5"/>
+      <g clip-path="url(#orbit-horizon)">
+        <path d="M0 210h520v144H0z" fill="var(--hg-void)"/>
+        <path d="M0 210h520v144H0z" fill="url(#orbit-air)"/>
+        <g fill="url(#orbit-hatch)" stroke="var(--hg-stone-light)" stroke-width="1.2" opacity=".72">
+          <path d="M-5 196h270l-12 21-31 14-22-1-27 20-37 11 5 9-14 6 6 12 31-5 38-22 16 3-25 27-29 14-13 22-32 5-34 24H-5z"/>
+          <path d="M278 211l13 10 36 4 22 9 10-6 26 5 10 15-35 9-10 26-26 7-24 23-37 6-21 25-2 15h285V199z"/>
+          <path d="M233 288l7-18 19-10 14 1 7 9-32 17zM269 294l12-8 11 2-4 5-17 6zM173 342l15-18 26-6-21 18z"/>
+        </g>
+        <g fill="none" stroke="var(--hg-stone-light)" opacity=".44">
+          <path d="M-10 332Q230 196 530 249M24 360Q240 222 530 279M109 365Q290 258 530 322"/>
+          <path d="M121 236Q73 309 79 360M187 220Q140 302 153 360M250 209Q218 277 238 360M317 200Q298 276 327 360M388 199Q380 264 430 360M455 203Q459 268 525 360"/>
+        </g>
+      </g>
+      <circle cx="345" cy="876" r="666" fill="none" stroke="var(--hg-signal)" stroke-width="2"/>
+    </svg>
+
+    <g stroke="var(--hg-signal)" stroke-width="1.5">
+      <path d="M216 157 235 152 364 290 174 341Z" fill="url(#orbit-swath)"/>
+      <path d="M216 157 187 271M235 152 308 239M225 154 259 290" stroke-dasharray="3 5"/>
+      <path d="M187 271 308 239 364 290 174 341Z" fill="var(--hg-signal)" fill-opacity=".54" stroke-width="2.5"/>
+    </g>
+
+    <g transform="translate(213 105) rotate(-14)" stroke="var(--hg-bone)" stroke-width="1.5" fill="var(--hg-void)">
+      <use href="#orbit-wing"/>
+      <use href="#orbit-wing" transform="scale(-1 1)"/>
+      <path d="M-28-23l12-9h32l12 9v48l-10 6h-36l-10-6Z"/>
+      <path d="M-18-24v54M18-24v54M-28-22h56m-56 6h56m-56 32h56m-56 6h56"/>
+      <path d="M-11 31h22l4 14h-30ZM-17 45h34v6h-34Z"/>
+      <ellipse cy="51" rx="17" ry="3" fill="var(--hg-signal)"/>
+      <path d="M-19-23l6-8h26l6 8ZM-14 21h28v9h-28ZM-13-14h26v28h-26Z" fill="var(--hg-bone)" stroke="none"/>
+      <path d="M-9-10H9V5H-9ZM-9 9H2M5 9H9" stroke="var(--hg-void)" stroke-width="2"/>
+      <path d="M-24-11V9M24-11V9" stroke="var(--hg-signal)" stroke-width="3"/>
+      <path d="M-7-32v-7H7v7ZM0-39v-12M-26-24l-12-16M23-26l14-15M-31-36l-4 4m67-4 4 4"/>
+      <circle cy="-51" r="3" fill="var(--hg-signal)" stroke="none"/>
+    </g>
+
+    <g class="area" stroke-linejoin="round" fill="none">
+      <path d="M-39-9 24-26 45 10-36 32Z" stroke="var(--hg-void)" stroke-width="6"/>
+      <path d="M-39-9 24-26 45 10-36 32Z" stroke="var(--hg-bone)" stroke-width="3"/>
+      <path d="M-7 0H7M0-7V7" stroke="var(--hg-bone)" stroke-width="2"/>
+    </g>
+    <g fill="var(--hg-bone)" font-size="18">
+      <path d="M16 377h23v15H16z" fill="var(--hg-signal)"/>
+      <text x="51" y="391">Scene footprint</text>
+      <path d="M296 377h23v15h-23z" fill="none" stroke="var(--hg-bone)" stroke-width="2.5"/>
+      <text x="331" y="391">Search area</text>
+    </g>
+  </svg>
+
+  <label><input type="radio" name="overlap" value="full"/>Full</label>
+  <label><input type="radio" name="overlap" value="partial" checked/>Partial</label>
+  <label><input type="radio" name="overlap" value="none"/>None</label>
+  <p>Choose an overlap. Both full and partial coverage can match your search. Illustration only.</p>
+</fieldset>
+
+<style>
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+  svg[role], p { grid-column: 1/-1; width: 100%; }
+  label { position: relative; cursor: pointer; border: 1px solid var(--hg-stone-dark); padding: .75rem 0; font-size: .875rem; text-align: center; }
+  input { position: absolute; opacity: 0; }
+  label:has(:checked) { background: var(--hg-signal); color: var(--hg-ink); }
+  label:has(:focus-visible) { outline: 2px solid var(--hg-bone); outline-offset: 2px; z-index: 1; }
+  .area { transform: translate(328px, 271px); }
+  fieldset:has([value="full"]:checked) .area { transform: translate(254px, 286px); }
+  fieldset:has([value="none"]:checked) .area { transform: translate(434px, 261px); }
+  p { margin: .75rem 0 0; font-size: .8125rem; color: var(--hg-stone-light); }
+  @media (prefers-reduced-motion: no-preference) {
+    .area { transition: transform .3s ease; }
+  }
+  @media (max-width: 899px) {
+    fieldset { width: min(100%, 34rem); justify-self: center; margin-top: 2.5rem; }
+  }
+</style>

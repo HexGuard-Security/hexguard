@@ -6,14 +6,16 @@ import Header from '../components/Header.astro';
 interface Props {
   title?: string;
   description: string;
+  /** Same-site 1280 × 640 social preview. */
+  socialImage?: string;
   /** Error pages: no canonical address, kept out of search results. */
   noindex?: boolean;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, socialImage = '/og.png' } = Astro.props;
 const fullTitle = title ? `${title} | HexGuard Security` : 'HexGuard Security';
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL('/og.png', Astro.site);
+const ogImage = new URL(socialImage, Astro.site);
 ---
 <!doctype html>
 <html lang="en">

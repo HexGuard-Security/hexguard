@@ -1,0 +1,207 @@
+---
+// Source: https://github.com/seedon198/orbit (planet_client.py, static/js, docs/README.md, docs/api.md). Checked 2026-12-20.
+// Screenshots from docs/screenshots/{live,filters}.png, converted to WebP.
+import Base from '../../layouts/Base.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import OrbitDiagram from '../../components/OrbitDiagram.astro';
+import OrbitClouds from '../../components/OrbitClouds.astro';
+import '../../styles/project.css';
+
+const repo = 'https://github.com/seedon198/orbit';
+const docs = repo + '/blob/main/docs/';
+const sections = [
+  ['area', 'Draw an area'], ['clouds', 'Check the clouds'], ['dates', 'Compare dates'],
+  ['data', 'Follow the data'], ['install', 'Run locally'],
+];
+const install = `git clone https://github.com/seedon198/orbit.git
+cd orbit
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env`;
+const mapCredit = 'https://www.openstreetmap.org/copyright';
+---
+<Base title="Orbit" socialImage="/images/research/orbit-social.png"
+  description="Search Planet satellite imagery with Orbit, a local open-source viewer from HexGuard. Follow a harbour search from the first map rectangle to a comparison across dates.">
+  <section class="intro has-art wrap">
+    <div>
+      <p class="hg-label">01 — Research · Earth observation</p>
+      <h1 class="hg-display">Orbit</h1>
+      <p class="lede">Can you see a harbour entrance in two satellite images taken a month apart? A scene can overlap the port and still miss the entrance.</p>
+      <p>Orbit is an open-source viewer that runs locally. Draw an area on a map, search Planet’s satellite catalogue and compare the same place across dates.</p>
+      <div class="links">
+        <a class="text-link" href={repo}>GitHub ↗</a>
+        <a class="text-link" href="#install">Run locally ↓</a>
+        <a class="text-link" href="/research/#earth-observation">← Back to Research</a>
+      </div>
+    </div>
+    <OrbitDiagram />
+  </section>
+  <nav class="wrap links" aria-label="Orbit sections">
+    {sections.map(([id, label], i) => <a href={'#' + id}><span>0{i + 2}</span> {label}</a>)}
+  </nav>
+
+  <section class="section wrap" id="area" aria-labelledby="area-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="area-heading">Frame the harbour</h2>
+      <p class="hg-label">02 — Cannes, France</p>
+    </div>
+    <div class="split">
+      <div>
+        <h3>Keep a landmark in the frame</h3>
+        <p>Find the Vieux Port in Cannes. Choose the rectangle tool and drag from the streets above the port to the water beyond the breakwater. Include the ends of both piers so you can recognise the same stretch of water in each image.</p>
+        <p>Orbit calls this shape the <strong>area of interest</strong>. The side panel gives its northwest and southeast bounds. The orange outline shows the boundary you actually drew.</p>
+        <p>For a winding stretch of coast, click along the shoreline with the polygon tool and close the shape at the first point. For a fixed distance around a landmark, drop a point and enter a radius in metres.</p>
+      </div>
+      <figure class="fig">
+        <a href="/images/research/orbit-live.webp">
+          <img src="/images/research/orbit-live.webp" width="1440" height="900" alt="Orbit showing a rectangle around the Vieux Port and its entrance, with the search bounds on the right." />
+        </a>
+        <figcaption>Before the search · Open the image at full size to see the bounds. Map © <a href={mapCredit}>OpenStreetMap contributors</a>.</figcaption>
+      </figure>
+    </div>
+    <details>
+      <summary>Set up the August search</summary>
+      <div class="split">
+        <div>
+          <p>Open <strong>Source</strong> and choose PlanetScope if your account includes it. Set the dates to 1–31 August 2025 and Max cloud to 20%. Select Search. Then extend the end date to 30 September and search again to put both months on one timeline.</p>
+          <p>PlanetScope scenes use the catalogue identifier <code>PSScene</code>. A SkySat collection uses <code>SkySatCollect</code>. The legacy Sentinel-2 and Landsat 8 options depend on catalogue availability.</p>
+          <p class="note">These screenshots show how to set up the query. The scenes you can open depend on your Planet account and the observations available for those dates.</p>
+        </div>
+        <figure class="fig">
+          <a href="/images/research/orbit-filters.webp">
+            <img src="/images/research/orbit-filters.webp" width="1440" height="900" loading="lazy" alt="Orbit’s source menu with PlanetScope selected for August 2025 and maximum cloud set to 20 percent." />
+          </a>
+          <figcaption>Search filters · Changing a filter clears results and keeps the drawing. Map © <a href={mapCredit}>OpenStreetMap contributors</a>.</figcaption>
+        </figure>
+      </div>
+    </details>
+  </section>
+
+  <section class="section wrap" id="clouds" aria-labelledby="clouds-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="clouds-heading">Which view is clearer?</h2>
+      <p class="hg-label">03 — Scene coverage</p>
+    </div>
+    <div class="split">
+      <OrbitClouds />
+      <div>
+        <h3>A small cloud in the wrong place</h3>
+        <p>Planet reports cloud cover across a whole scene. In this example, the harbour takes up four of a hundred equal squares. Scene A has just <strong>4% cloud cover</strong>, all of it directly over the harbour. Scene B has three times as much cloud, yet the entrance is clear.</p>
+        <p>With Max cloud set to 10%, a PlanetScope search would drop B and keep A. Raising it to 20% lets you inspect both. Check the overlay at the entrance before choosing a date.</p>
+        <p class="note">Orbit applies the cloud limit to PlanetScope and the legacy Sentinel-2 source. SkySat and Landsat 8 searches omit this filter. A missing cloud value means the fraction is unknown.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="dates" aria-labelledby="dates-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="dates-heading">Read the dates between the dots</h2>
+      <p class="hg-label">04 — Timeline</p>
+    </div>
+    <div class="pair">
+      <div>
+        <h3>One dot per day</h3>
+        <p>Orbit opens the latest day with imagery. Each dot stands for one day in UTC, even if several passes fell on that date. Use the arrow keys on the timeline or choose a date from the calendar. The spacing between dots stays constant.</p>
+        <p>Suppose images arrived on 3, 4 and 22 August. The first step spans a day. The next spans eighteen. If something changed between the last two images, those dates bound the observation window. They cannot tell you the precise day it happened.</p>
+        <figure class="fig">
+          <svg viewBox="0 0 520 162" role="img" aria-label="Three equally spaced timeline dots for 3, 4 and 22 August. The actual intervals are one day and eighteen days.">
+            <g fill="none" stroke="var(--hg-stone-light)">
+              <path d="M62 62V50H260V62M260 50H458V62"/>
+              <path d="M62 90H458" stroke="var(--hg-signal)" stroke-width="3"/>
+            </g>
+            <g fill="var(--hg-bone)" font-size="17" text-anchor="middle">
+              <text x="161" y="35">1 day</text><text x="359" y="35">18 days</text>
+              {[3, 4, 22].map((day, i) => (
+                <g transform={`translate(${62 + i * 198} 90)`}>
+                  <circle r="8" fill={i === 2 ? 'var(--hg-signal)' : 'var(--hg-bone)'} stroke="var(--hg-bone)" stroke-width="2"/>
+                  <text y="39">{day} Aug</text>
+                </g>
+              ))}
+            </g>
+          </svg>
+          <figcaption>Illustrative dates · Two equal steps through three observations.</figcaption>
+        </figure>
+      </div>
+      <div>
+        <h3>Several passes on the same day</h3>
+        <p>Orbit picks a starting scene for each day. You can always choose another card. The daily selection follows three rules in order.</p>
+        <ol class="rows">
+          <li><span class="num">01</span>Source priority<p>SkySat comes first, followed by PlanetScope, Sentinel-2 and Landsat 8.</p></li>
+          <li><span class="num">02</span>Reported cloud cover<p>Within a source, Orbit prefers the lowest reported fraction. Unknown values come last.</p></li>
+          <li><span class="num">03</span>Acquisition time<p>If those values tie, the most recent observation wins.</p></li>
+        </ol>
+        <p>For a closer comparison, use the same source on both dates and look for similar ground sample distances (GSD). This figure tells you how many metres on the ground each pixel represents. Zooming in cannot recover detail the sensor missed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="data" aria-labelledby="data-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="data-heading">Where the search goes</h2>
+      <p class="hg-label">05 — Data and access</p>
+    </div>
+    <div class="pair">
+      <div>
+        <h3>From map to catalogue</h3>
+        <p>The browser requests map tiles from OpenStreetMap as you pan. Those requests reveal the area in view. When you select Search, the local Flask server sends your geometry and filters to Planet. It also fetches thumbnails and image tiles with your key.</p>
+        <p>The key stays out of the browser. Anyone who can reach the local service can use its Planet access, so keep the server on <code>127.0.0.1</code>.</p>
+        <a class="text-link" href={docs + 'api.md'}>Local API and request example ↗</a>
+      </div>
+      <div>
+        <h3>What a missing scene means</h3>
+        <p>Orbit requests up to <strong>250 recent scenes per source</strong>. If the list stops early, narrow the date range to look further back. A warning identifies a failed source even when others return results.</p>
+        <p>A catalogue match can cover just part of the area, and a Planet account may allow a preview without granting tile access. Check the outline, dates and permissions before concluding that there was no observation.</p>
+        <a class="text-link" href={docs + 'README.md#troubleshooting'}>Troubleshooting ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="install" aria-labelledby="install-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="install-heading">Run Orbit locally</h2>
+      <p class="hg-label">06 — Python 3.11–3.14 · MIT</p>
+    </div>
+    <div class="pair">
+      <div>
+        <h3>Set up the viewer</h3>
+        <CodeBlock label="macOS or Linux · Fresh checkout" code={install} />
+      </div>
+      <div class="prose">
+        <h3>Connect your Planet account</h3>
+        <p>Replace the <code>PLANET_API_KEY</code> placeholder in <code>.env</code> with your <a href="https://docs.planet.com/develop/authentication/">Planet API key</a>. Run <code>python app.py</code> and open <code>http://127.0.0.1:5000</code> in your browser.</p>
+        <p>You can explore the map and practise drawing without a key. Searching Planet and opening its imagery require account access.</p>
+        <p class="note">Orbit is maintained by <a href="/team/adlin-seedon-dsouza/">Adlin Seedon D’Souza</a>. The MIT licence covers the software. Check your imagery rights before publishing a scene.</p>
+      </div>
+    </div>
+    <div class="links">
+      <a class="text-link" href={docs + 'README.md#installation'}>Windows setup ↗</a>
+      <a class="text-link" href={repo + '/releases'}>Releases ↗</a>
+      <a class="text-link" href={repo + '/discussions'}>Discussions ↗</a>
+      <a class="text-link" href={repo + '/security/policy'}>Security ↗</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .links { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; margin-top: 1.75rem; }
+  nav a { font-size: .875rem; text-decoration: none; }
+  nav span, nav a:hover, strong { color: var(--hg-signal); }
+  .pair, .split { display: grid; gap: clamp(1.5rem, 4vw, 3.5rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; }
+  #clouds .split { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  h3 { margin: 0; font-family: var(--hg-font-display); font-size: 1.45rem; line-height: 1.2; }
+  code { font-family: var(--hg-font-mono); overflow-wrap: anywhere; }
+  .note { color: var(--hg-stone-light); font-size: .875rem; }
+  details { border-block: 1px solid var(--hg-stone-dark); margin-top: 2rem; padding-block: 1rem; }
+  summary { cursor: pointer; }
+  summary::marker { color: var(--hg-signal); }
+  details .split { margin-top: 1.25rem; }
+  .fig a { display: block; }
+  .fig figcaption a { display: inline; }
+  @media (max-width: 899px) {
+    .intro.has-art { gap: 0; }
+    .intro .hg-label { letter-spacing: .16em; font-size: .75rem; }
+    .pair, .split, #clouds .split { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
