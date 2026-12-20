@@ -1,0 +1,56 @@
+---
+const stages = ['Before', 'Mid-transit', 'After'];
+---
+<fieldset>
+  <legend class="visually-hidden">Planet position during a transit</legend>
+  <svg viewBox="0 0 520 398" role="img" aria-label="Illustration linking a planet’s position to observed brightness. The light dips while the planet crosses the star and recovers after it leaves.">
+    <defs>
+      <radialGradient id="star">
+        <stop stop-color="#fff1cf"/><stop offset=".67" stop-color="#ff994f"/>
+        <stop offset=".96" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffb67a"/>
+      </radialGradient>
+      <radialGradient id="corona">
+        <stop stop-color="#ff5a1f" stop-opacity=".7"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="stars" width="16" height="16" patternUnits="userSpaceOnUse">
+        <circle cx="8" cy="8" r="1" fill="#4d4840"/>
+      </pattern>
+      <pattern id="grain" width="4" height="4" patternUnits="userSpaceOnUse">
+        <path stroke="#121212" opacity=".16" d="M0 0h4"/>
+      </pattern>
+    </defs>
+    <path fill="url(#stars)" d="M0 0h520v398H0z"/>
+    <circle cx="260" cy="131" r="172" fill="url(#corona)"/>
+    <circle cx="260" cy="131" r="107" fill="url(#star)"/>
+    <circle cx="260" cy="131" r="107" fill="url(#grain)"/>
+    <g fill="none" stroke="#a39c90">
+      <path stroke-dasharray="4 6" d="M20 131H500"/>
+      <path d="M20 270v108h480m-480-78h480m-480 54h480" opacity=".45"/>
+      <path stroke="#ede9e1" stroke-width="3" d="M20 300H129C149 300 157 338 177 344Q260 364 343 344C363 338 371 300 391 300H500"/>
+    </g>
+    <g fill="#ede9e1" font-size="16">
+      <text x="30" y="286">Brightness</text><text x="430" y="370">Time →</text>
+    </g>
+    <g class="marker">
+      <path stroke="#ff5a1f" stroke-dasharray="4 5" stroke-width="2" d="M0 154V300"/>
+      <circle cy="131" r="23" stroke="#ede9e1" stroke-width="1.5" fill="#121212"/>
+      <circle class="point" cy="300" r="7" fill="#ff5a1f" stroke="#121212" stroke-width="2"/>
+    </g>
+  </svg>
+  {stages.map((stage,i) => <label><input type="radio" name="transit" checked={i===1} />{stage}</label>)}
+  <p>Choose a position to trace the dip. Illustration, sizes exaggerated.</p>
+</fieldset>
+<style>
+  fieldset { min-width: 0; margin: 0; padding: 0; border: none; display: grid; grid-template-columns: 1fr 1.4fr 1fr; }
+  svg, p { grid-column: 1/-1; width: 100%; }
+  label { position: relative; text-align: center; border: 1px solid var(--hg-stone-dark); font-size: clamp(.7rem, 2vw, .85rem); padding: .8rem 0; cursor: pointer; }
+  input { position: absolute; opacity: 0; }
+  label:has(:checked) { color: var(--hg-ink); background: var(--hg-signal); }
+  label:has(:focus-visible) { outline: 2px solid var(--hg-bone); outline-offset: 2px; z-index: 1; }
+  p { font-size: .75rem; color: var(--hg-stone-light); margin: .75rem 0 0; }
+  .marker { transform: translateX(260px); }
+  .point { transform: translateY(54px); }
+  fieldset:has(label:first-of-type :checked) .marker { transform: translateX(78px); }
+  fieldset:has(label:last-of-type :checked) .marker { transform: translateX(442px); }
+  fieldset:has(label:is(:first-of-type,:last-of-type) :checked) .point { transform: translateY(0); }
+</style>

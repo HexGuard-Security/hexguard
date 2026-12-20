@@ -1,53 +1,217 @@
 ---
-// Source: https://github.com/seedon198/exoseeker README and docs/screenshots/overview.png, 2026-12-20.
+// Source: https://github.com/seedon198/exoseeker README, docs/gallery.md and docs/visual-methods.md, 2026-12-20.
 import Base from '../../layouts/Base.astro';
+import TransitDiagram from '../../components/TransitDiagram.astro';
+import Shot from '../../components/ExoFigure.astro';
 import '../../styles/project.css';
+
+const repo = 'https://github.com/seedon198/exoseeker';
+const docs = repo + '/blob/main/docs/';
+const sections = [
+  ['signal', 'Finding a transit'], ['binary', 'Binary stars'], ['studies', 'Case studies'],
+  ['experiment', 'Recovery test'], ['resources', 'Run locally'],
+];
+const trials = [
+  ['Injected signals recovered', 196, 262, 640],
+  ['Recovered with coverage in both methods', 196, 226, 542],
+  ['WASP-18 control triggers', 42, 69, 1000],
+  ['WASP-4 control triggers', 43, 59, 1000],
+] as const;
 ---
-<Base title="ExoSeeker Observatory" description="Explore how ExoSeeker tests transit searches against known planets and eclipsing stars in NASA TESS observations.">
-  <section class="intro wrap">
-    <p class="hg-label">01 — Research · Astronomy</p>
-    <h1 class="hg-display">ExoSeeker Observatory</h1>
-    <p class="lede">What makes a star dim on a regular schedule? ExoSeeker searches brightness measurements from NASA’s Transiting Exoplanet Survey Satellite (TESS) for repeating dips, then lets you inspect each one.</p>
-    <div class="links">
-      <a class="text-link" href="https://github.com/seedon198/exoseeker" target="_blank" rel="noopener">GitHub ↗</a>
-      <a class="text-link" href="/research/#astronomy">← Back to Research</a>
+<Base title="ExoSeeker Observatory" description="Trace a dip in NASA TESS starlight from measurement to model. Explore known planets, eclipsing binaries and a test of 640 simulated transits with ExoSeeker.">
+  <section class="intro has-art wrap">
+    <div>
+      <p class="hg-label">01 — Research · Astronomy</p>
+      <h1 class="hg-display">ExoSeeker Observatory</h1>
+      <p class="lede">A planet passing in front of its star blocks a little of the light we see. Can we find that planet by measuring the dip? And what else could leave the same trace?</p>
+      <p>ExoSeeker searches observations from NASA’s Transiting Exoplanet Survey Satellite (TESS). It runs locally and keeps a record of each step, from the first brightness measurement to the final model.</p>
+      <div class="links">
+        <a class="text-link" href={repo}>GitHub ↗</a>
+        <a class="text-link" href="/research/#astronomy">← Back to Research</a>
+      </div>
     </div>
+    <TransitDiagram />
+  </section>
+  <nav class="wrap links" aria-label="ExoSeeker sections">
+    {sections.map(([id,label],i) => <a href={'#'+id}><span>0{i+2}</span> {label}</a>)}
+  </nav>
+
+  <section class="section wrap" id="signal" aria-labelledby="signal-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="signal-heading">One planet, many crossings</h2>
+      <p class="hg-label">02 — Signal explorer</p>
+    </div>
+    <div class="split">
+      <div>
+        <h3>Read the dip</h3>
+        <p>Each dot in the orange band is a brightness measurement. The dip in the middle is a transit of WASP-18 b. At its deepest, about one percent of the star’s light is missing.</p>
+        <p>The plot combines observations from two stretches of sky monitoring called sectors. ExoSeeker lines up many crossings around their predicted centres. This technique, called <strong>phase folding</strong>, makes a repeating shape easier to see through the scatter.</p>
+        <p class="note">These are recorded validation runs on known systems. No new planet is claimed. Select any dashboard image to inspect it at full size.</p>
+      </div>
+      <Shot shot="overview">Sectors 29 and 30. The ticks below the plot mark individual crossings.</Shot>
+    </div>
+
+    <div class="step">
+      <h3>How long until the next crossing?</h3>
+      <p>First, the worker keeps measurements that pass TESS quality checks. It separates stretches divided by gaps longer than 0.2 days and divides the brightness by a local median. This brings slowly varying sections onto a common scale.</p>
+      <p>Box Least Squares tries a repeating, box-shaped drop at many different periods. A higher peak means a better match. For WASP-18 b, the strongest peak falls near <strong>0.94145 days</strong>, just under 23 hours. Some smaller peaks can arise from counting every second or third transit.</p>
+    </div>
+    <Shot shot="period">Read across the horizontal axis to compare trial periods. The marked peak gives the spacing used to align the crossings.</Shot>
+
+    <div class="step">
+      <h3>What does the model miss?</h3>
+      <p>A box is useful for a search, but a real planet takes time to move across the edge of a star. The BATMAN transit model gives the dip sloping sides and a curved bottom. Subtract the model from the observations and the remaining differences are called residuals.</p>
+    </div>
+    <div class="pair">
+      <Shot shot="fit">Compare the white curve with the measurements as the planet enters and leaves the stellar disc.</Shot>
+      <Shot shot="residual">Look for a pattern left over at the edges. A good fit alone cannot tell us which object blocked the light.</Shot>
+    </div>
+    <details>
+      <summary>Zoom in on a single crossing of WASP-4 b</summary>
+      <div class="split">
+        <p>Folding can hide a gap or a noisy event. In this example from a different star, the explorer isolates the fourteenth sampled crossing in Sector 28. Compare the measurements just before and after the box with the ones inside it.</p>
+        <Shot shot="event">The box marks the expected transit window for one orbit.</Shot>
+      </div>
+    </details>
   </section>
 
-  <section class="section wrap" aria-labelledby="signal">
+  <section class="section wrap" id="binary" aria-labelledby="binary-heading">
     <div class="section-head">
-      <h2 class="hg-display" id="signal">One planet, many crossings</h2>
-      <p class="hg-label">02 — WASP-18 b</p>
-    </div>
-    <div class="prose">
-      <p>WASP-18 b passes in front of its star about once every 0.94 days. Each crossing briefly blocks some of the starlight. Line up the observations by time from the predicted centre of each crossing and a clear dip appears.</p>
-      <p>That alignment is called phase folding. The ticks below the curve let you pick out a single crossing to check whether it follows the same pattern.</p>
-    </div>
-    <figure class="fig">
-      <a href="/images/research/exoseeker.webp" aria-label="Open the full-size ExoSeeker dashboard image">
-        <img src="/images/research/exoseeker.webp" width="1440" height="1100" alt="The folded light curve of WASP-18 b drops by about one percent near the centre of the transit and returns to its previous level." />
-      </a>
-      <figcaption>ExoSeeker Observatory · WASP-18 b in TESS sectors 29 and 30. Select the image to view it at full size.</figcaption>
-    </figure>
-  </section>
-
-  <section class="section wrap" aria-labelledby="binary">
-    <div class="section-head">
-      <h2 class="hg-display" id="binary">When the period is half an orbit</h2>
+      <h2 class="hg-display" id="binary-heading">Two eclipses, one orbit</h2>
       <p class="hg-label">03 — TIC 9054370</p>
     </div>
-    <div class="prose">
-      <p>Two search methods found a dip every <strong>1.595 days</strong> in the light from TIC 9054370. The catalogue gives an orbital period of <strong>3.190 days</strong>. Why the difference?</p>
-      <p>The system contains two stars. During one orbit, each star takes a turn passing in front of the other. Folding the data at the shorter period stacks the two eclipses together. At the full period, you can compare them separately.</p>
-      <h3 class="hg-label">Validation scope</h3>
-      <p>ExoSeeker currently runs on a fixed set of known planets and eclipsing binaries. It records each processing step locally so researchers can trace a result back to the original measurements and inspect what remains after fitting a model. These examples test the search method. No new planet is claimed.</p>
+    <div class="split">
+      <div>
+        <p>Two searches found a dip roughly every <strong>1.595 days</strong>. The catalogue gives an orbital period of <strong>3.190 days</strong>. Both searches used the same observations, so both could make the same mistake.</p>
+        <p>This system contains two stars. Each takes a turn passing in front of the other. One eclipse is deeper. Fold the data at the shorter period and the deep and shallow eclipses land on top of each other. At the full period, they separate.</p>
+      </div>
+      <figure class="fig">
+        <svg viewBox="0 0 540 282" role="img" aria-label="A deep eclipse, a shallower eclipse 1.595 days later, then another deep eclipse after 3.190 days.">
+          <g fill="#ff994f" stroke="#ff5a1f">
+            {[80,270,460].map(x => <circle cx={x} cy="64" r="34"/>)}
+          </g>
+          <g fill="#4d4840" stroke="#ede9e1">
+            <circle cx="88" cy="64" r="21"/><circle cx="468" cy="64" r="21"/>
+            <circle cx="278" cy="64" r="21" fill="none" stroke-dasharray="3 4"/>
+          </g>
+          <g fill="none" stroke="#a39c90">
+            {[80,270,460].map(x => <path d={`M${x} 106v118`} stroke-dasharray="3 5"/>)}
+            <path stroke="#ff5a1f" stroke-width="3" d="M15 124h33c16 0 8 64 32 64s16-64 32-64h126c16 0 8 27 32 27s16-27 32-27h126c16 0 8 64 32 64s16-64 32-64h33"/>
+            <path d="M80 216v10h380v-10M270 216v10"/>
+          </g>
+          <g fill="#ede9e1" text-anchor="middle" font-size="17">
+            <text x="175" y="210">1.595 d</text><text x="365" y="210">1.595 d</text>
+            <text x="270" y="258">One orbit · 3.190 days</text>
+          </g>
+        </svg>
+        <figcaption>Illustration · The dashed outline shows the smaller star hidden behind its companion. Depths are schematic.</figcaption>
+      </figure>
+    </div>
+    <div class="pair">
+      <Shot shot="signals">Box Least Squares and Transit Least Squares both returned the shorter period. The catalogue comparison reveals the discrepancy.</Shot>
+      <Shot shot="pixels">Eight eclipses of each type contribute to these maps. The green ring marks the proposed host. Nearby stars remain too close to rule out.</Shot>
     </div>
   </section>
+
+  <section class="section wrap" id="studies" aria-labelledby="studies-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="studies-heading">Three signals or just one?</h2>
+      <p class="hg-label">04 — Case studies</p>
+    </div>
+    <div class="pair">
+      <div>
+        <h3>TOI-270 · Remove and repeat</h3>
+        <p>One planet’s repeated dips can obscure another’s. ExoSeeker hides the time windows of the strongest detection and searches the remaining observations again. Three passes recovered all three known planets in this system.</p>
+        <Shot shot="multi">Read from top to bottom. Each pass uses the same sectors with more windows removed.</Shot>
+      </div>
+      <div>
+        <h3>TOI-2180 b · A missing repeat</h3>
+        <p>Only one crossing appears in Sector 19. For each possible period, the question is whether TESS was watching when the next crossing would have happened. A gap in coverage leaves that period open.</p>
+        <Shot shot="single">The coverage check narrows the possibilities. One event cannot establish a unique period.</Shot>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="experiment" aria-labelledby="experiment-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="experiment-heading">Can we find a signal we added?</h2>
+      <p class="hg-label">05 — Recovery test</p>
+    </div>
+    <div class="split">
+      <div>
+        <p>Researchers added <strong>640 simulated transits</strong> to real observations of WASP-18 and WASP-4. Each trial put the same simulated planet into two copies of the data before filtering.</p>
+        <p><strong>Masking</strong> removes the times when a known eclipse occurs. <strong>Template subtraction</strong> keeps those measurements and subtracts the typical eclipse shape. To count as a recovery, the search had to get the timing and period right with enough observations.</p>
+        <p>Subtraction recovered 66 more signals overall. Restricting the comparison to trials with enough coverage under both methods reduced that difference to 30.</p>
+      </div>
+      <figure class="fig chart">
+        {trials.map(([label,mask,subtract,total]) => (
+          <div class="trial">
+            <h3>{label}</h3>
+            {([['Mask',mask],['Subtract',subtract]] as const).map(([method,n]) => (
+              <div class="bar">
+                <span>{method}</span>
+                <meter min="0" max={total} value={n} aria-label={label+' · '+method}></meter>
+                <span>{n} / {total}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+        <figcaption>Each bar shows a fraction of all trials in its row. The last two comparisons used transformed observations with no added planet.</figcaption>
+      </figure>
+    </div>
+    <div class="step">
+      <h3>More recoveries came with more alerts</h3>
+      <p>To test how often a method triggered without an added planet, the study randomly flipped the signs of brightness variations in blocks of time. Subtraction triggered more often on both stars. These controls cannot tell us how often an entire survey would raise a false alarm. Whether subtraction still wins at equal alert rates remains open.</p>
+      <a class="text-link" href={docs+'calibration.md'}>Read the calibration study ↗</a>
+    </div>
+  </section>
+
+  <section class="section wrap" id="resources" aria-labelledby="resources-heading">
+    <div class="section-head">
+      <h2 class="hg-display" id="resources-heading">Explore the observations</h2>
+      <p class="hg-label">06 — Run locally</p>
+    </div>
+    <div class="prose">
+      <p>The first five validation runs use about 10 MB of public observations from four stars. With Python 3.12 and uv, you can verify the inputs, run the controls and export offline HTML reports. The later visits, model fits and pixel comparisons require additional inputs.</p>
+      <p>Start with the installation guide and packaging advisories. The local dashboard is optional. The project also provides an evidence trail for each run and a gallery of the extended studies.</p>
+    </div>
+    <div class="links">
+      <a class="text-link" href={docs+'installation.md'}>Installation ↗</a>
+      <a class="text-link" href={docs+'advisories.md'}>Advisories ↗</a>
+      <a class="text-link" href={docs+'gallery.md'}>Full gallery ↗</a>
+      <a class="text-link" href={docs+'visual-methods.md'}>Methods ↗</a>
+    </div>
+    <p class="note">Dashboard images and validation results from <a href={repo}>ExoSeeker Observatory</a> by <a href="/team/adlin-seedon-dsouza/">Adlin Seedon D’Souza</a>.</p>
+  </section>
 </Base>
+
 <style>
-  .intro h1 { overflow-wrap: anywhere; font-size: clamp(2rem, 8vw, 6rem); }
-  .links { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; margin-top: 1.5rem; }
-  .fig { margin-top: 2rem; }
-  .fig a { display: block; cursor: zoom-in; }
-  h3 { margin-top: 2rem; font-size: .8rem; color: var(--hg-signal); }
+  .intro.has-art h1 { font-size: clamp(2rem, 5.7vw, 5rem); overflow-wrap: anywhere; }
+  .links { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; margin-top: 1.75rem; }
+  nav a { font-size: .875rem; text-decoration: none; }
+  nav span, nav a:hover, strong { color: var(--hg-signal); }
+  .split, .pair { display: grid; gap: clamp(1.5rem, 4vw, 3.5rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; }
+  .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; margin-top: 2rem; gap: 1.5rem; }
+  .step { max-width: 48rem; margin: 3rem 0 1.75rem; }
+  .step:last-child { margin-bottom: 0; }
+  h3 { margin: 0; font-family: var(--hg-font-display); font-size: 1.45rem; line-height: 1.2; }
+  .note { color: var(--hg-stone-light); font-size: .875rem; margin-top: 2rem; }
+  details { border-block: 1px solid var(--hg-stone-dark); margin-top: 2rem; padding-block: 1rem; }
+  summary { cursor: pointer; }
+  summary::marker { color: var(--hg-signal); }
+  details .split { margin-top: 1.25rem; }
+  .trial { padding: 1rem; border-bottom: 1px solid var(--hg-stone-dark); }
+  .trial h3 { font-family: inherit; font-size: .875rem; margin-bottom: .75rem; line-height: 1.4; }
+  .bar { display: grid; grid-template-columns: 8ch 1fr 10ch; align-items: center; gap: .6rem; font-size: .8rem; }
+  .bar span:last-child { text-align: right; }
+  meter { width: 100%; min-width: 0; height: .6rem; appearance: none; background: var(--hg-stone-dark); border: none; --fill: var(--hg-bone); }
+  .bar:last-child meter { --fill: var(--hg-signal); }
+  meter::-webkit-meter-bar { background: var(--hg-stone-dark); border: none; border-radius: 0; }
+  meter::-webkit-meter-optimum-value { background: var(--fill); }
+  meter::-moz-meter-bar { background: var(--fill); }
+  @media (max-width: 899px) {
+    .intro.has-art { gap: 2rem; }
+    .intro.has-art h1 { font-size: clamp(2rem, 9.5vw, 4.5rem); }
+    .split, .pair { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>

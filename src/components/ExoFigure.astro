@@ -1,0 +1,27 @@
+---
+const shots = {
+  overview: [1440, 1100, 'WASP-18 b', 'The folded transit drops about one percent below the surrounding brightness.'],
+  period: [1252, 471, 'Period search', 'The tallest peak in the WASP-18 b search lies near 0.94145 days.'],
+  event: [1440, 1100, 'WASP-4 b', 'The fourteenth sampled transit in Sector 28 with a box drawn over the individual measurements.'],
+  fit: [1252, 471, 'Physical model', 'A white BATMAN model curve follows the binned WASP-18 b measurements through the transit.'],
+  residual: [1252, 471, 'Residuals', 'The differences between measurements and model scatter around zero in parts per million.'],
+  signals: [1360, 930, 'Signal review', 'The two period searches for TIC 9054370 appear alongside the catalogue comparison.'],
+  pixels: [797, 503, 'Difference images', 'Amber pixels show lost light during the two eclipses. Rings mark nearby Gaia sources.'],
+  multi: [1252, 1038, 'TOI-270', 'Three passes recover planets c, d and b in that order from TESS sectors 3 to 5.'],
+  single: [1252, 983, 'TOI-2180 b', 'A single transit in Sector 19 and the range of periods where a repeat could have been observed.'],
+} as const;
+interface Props { shot: keyof typeof shots }
+const { shot } = Astro.props;
+const [width, height, label, alt] = shots[shot];
+const src = '/images/research/exoseeker' + (shot === 'overview' ? '' : '-' + shot) + '.webp';
+---
+<figure class="fig">
+  <a href={src} aria-label={`Open full-size image of ${label}`}>
+    <img {src} {width} {height} {alt} loading="lazy" />
+  </a>
+  <figcaption><strong>{label} ↗</strong> · <slot /></figcaption>
+</figure>
+<style>
+  a { display: block; cursor: zoom-in; }
+  strong { color: var(--hg-signal); }
+</style>
