@@ -79,3 +79,20 @@ test('conference carousel links each session and credits Cloudrift on both slide
     if (slide.includes('Cloudrift')) assert.match(slide, /Developed by Hare Krishan\./);
   }
 });
+
+test('January magazine promotion directs readers to HW101 and serves only the cover here', () => {
+  const html = home();
+  const promo = html.match(/<aside\b[^>]*aria-label="HexGuard magazine"[\s\S]*?<\/aside>/)?.[0];
+  assert.ok(promo);
+  assert.ok(html.indexOf(promo) < html.indexOf('<h1'));
+  assert.match(promo, /href="https:\/\/hw101\.me\/magazine\/2027-01"/);
+  assert.match(promo, /January 2027 · 96 pages/);
+  assert.match(promo, /Can your webcam lie to you\?/);
+  assert.match(promo, /Read free on HW101/);
+  assert.match(promo, /Register or sign in/);
+  const cover = promo.match(/<img\b[^>]*src="(\/_astro\/silicon-breach-2027-01\.[^"]+\.webp)"/)?.[1];
+  assert.ok(cover);
+  assert.deepEqual(readFileSync(join(DIST, cover)), readFileSync('src/assets/silicon-breach-2027-01.webp'));
+  assert.doesNotMatch(html, /\/api\/community\/magazine\//);
+  assert.ok(!readdirSync(DIST, { recursive: true }).some((path) => /silicon-breach.*\.(pdf|zip)$/i.test(path)));
+});

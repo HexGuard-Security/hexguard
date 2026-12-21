@@ -1,0 +1,62 @@
+---
+import cover from '../assets/silicon-breach-2027-01.webp';
+---
+<aside aria-label="HexGuard magazine" class="magazine">
+  <a class="wrap" href="https://hw101.me/magazine/2027-01" target="_blank" rel="noopener">
+    <img src={cover.src} width={cover.width} height={cover.height} alt="January cover of Silicon Breach" />
+    <div class="issue">
+      <p class="hg-label">January 2027 · 96 pages</p>
+      <p class="hg-display">Silicon <span>Breach</span></p>
+      <p class="story">Can your webcam lie to you?</p>
+    </div>
+    <div class="access">
+      <span class="action">Read free on HW101 <span aria-hidden="true">↗</span></span>
+      <span>Register or sign in for the full issue.</span>
+    </div>
+  </a>
+</aside>
+
+<style>
+  .magazine {
+    --lime: #deff1c;
+    --cyan: #26e4ff;
+    border-bottom: 1px solid var(--hg-stone-dark);
+    background: radial-gradient(ellipse 30rem 100% at 18% 50%, #153236, transparent), #0c0d0e;
+  }
+  .wrap {
+    display: grid;
+    grid-template-columns: clamp(6rem, 9vw, 7.5rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem clamp(1.5rem, 3vw, 3rem);
+    padding-block: 1.5rem;
+    text-decoration: none;
+  }
+  img {
+    width: 100%;
+    transform: rotate(-5deg);
+    box-shadow: 1px 1px #808080, 3px 3px #111, 4px 4px #969696, 8px 10px 20px #000a;
+  }
+  p { margin: 0; }
+  .hg-label { color: var(--cyan); font-size: 0.75rem; letter-spacing: 0.14em; }
+  .hg-display { margin-block: 0.5rem; font-size: clamp(2.5rem, 4.5vw, 4rem); line-height: 0.95; }
+  .hg-display span { color: var(--lime); }
+  .story { text-wrap: balance; font-size: clamp(1rem, 1.4vw, 1.25rem); line-height: 1.35; }
+  .access { display: grid; gap: 0.65rem; text-align: center; text-wrap: balance; font-size: 0.8125rem; }
+  .action {
+    padding: 0.9rem 1.25rem;
+    background: var(--lime);
+    color: var(--hg-void);
+    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+  }
+  .wrap:hover .action, .wrap:focus-visible .action { background: var(--hg-paper); }
+  .wrap:focus-visible { outline-color: var(--lime); outline-offset: -3px; }
+
+  @media (max-width: 819px) {
+    .wrap { grid-template-columns: clamp(5.25rem, 26vw, 7.5rem) minmax(0, 1fr); gap: 1.6rem 1.25rem; }
+    .hg-display { font-size: clamp(2rem, 7.5vw, 3rem); }
+    .hg-label { font-size: 0.6875rem; letter-spacing: 0.08em; }
+    .access { grid-column: 1 / -1; font-size: 0.75rem; }
+  }
+</style>
