@@ -11,12 +11,12 @@ const targetsTool = TOOLS.find((t) => t.name === 'Practice targets')!;
 const done = SHURIKEN.steps.filter(([, d]) => d).length;
 const ext = { target: '_blank', rel: 'noopener' };
 ---
-<Base title="Research" description="HexGuard designs open hardware for learning and research: SHURIKEN Mk.I, a fault-injection glitcher, the Dojo Probe and practice target boards, published in HWDOJO's Arsenal, alongside Farsight, Magnetite, ExoSeeker and Orbit.">
+<Base title="Research" description="HexGuard designs open hardware for learning and research: SHURIKEN Mk.I, a fault-injection glitcher, the Dojo Probe and planned physical versions of HWDOJO’s virtual practice boards, alongside Farsight, Magnetite, ExoSeeker and Orbit.">
   <section class="intro has-art wrap">
     <div>
     <p class="hg-label">01 — Research</p>
     <h1 class="hg-display">Open tools for hardware security research</h1>
-    <p class="lede">We design hardware for the HWDOJO bench: a radio multi-tool, a probe, a glitcher and real practice boards. Every design is published, down to the pin map, alongside open-source software and guides.</p>
+    <p class="lede">We design hardware for the HWDOJO bench: a radio multi-tool, a probe, and a glitcher. Physical versions of the virtual practice boards are still in planning. We also publish open-source software and guides.</p>
     <nav class="jump" aria-label="On this page">
       <a href="#shuriken">SHURIKEN Mk.I</a>
       <a href="#drawing-board">On the drawing board</a>
@@ -126,13 +126,13 @@ const ext = { target: '_blank', rel: 'noopener' };
       <h2 class="hg-display" id="targets-heading">{targetsTool.name}</h2>
       <p class="hg-label">04 — <span class="status">{targetsTool.status}</span> · {TARGETS.length} boards</p>
     </div>
-    <p class="lede-sm">The Boards from the Bench, built for real. Each runs the same firmware as its Labs on HWDOJO, so you can do them with real probes and clips.</p>
+    <p class="lede-sm">{targetsTool.facts.join(' ')} {targetsTool.tagline}</p>
     <ul class="targets">
       {TARGETS.map((t) => (
         <li>
           <h3>{t.name}</h3>
           <p>{t.text}</p>
-          <p class="labs">{t.labs === 0 ? 'Labs coming' : t.labs === 1 ? 'Runs 1 Lab' : `Runs ${t.labs} Labs`}</p>
+          <p class="labs">{t.labs === 0 ? 'No Labs yet' : t.labs === 1 ? 'Runs 1 Lab' : `Runs ${t.labs} Labs`}</p>
         </li>
       ))}
     </ul>

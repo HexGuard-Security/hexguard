@@ -1,7 +1,7 @@
 // Source of truth: https://hwdojo.com/arsenal. Update these entries when that page changes.
 // Keep each entry short: full specs live on hwdojo.com.
 
-export type ToolStatus = 'In development' | 'On the drawing board' | 'Coming soon';
+export type ToolStatus = 'In development' | 'On the drawing board' | 'In planning';
 
 export interface Tool {
   name: string;
@@ -39,9 +39,9 @@ export const TOOLS: Tool[] = [
   },
   {
     name: 'Practice targets',
-    tagline: 'The boards from the Bench, built for real.',
-    facts: ['11 boards, from a door lock to a CAN sensor node', 'Run the same firmware as their Labs'],
-    status: 'Coming soon',
+    tagline: 'Physical versions of all eleven boards are still in planning.',
+    facts: ['Nine virtual boards are available in HWDOJO Labs today.', 'Two boards have no Labs yet.'],
+    status: 'In planning',
     href: 'https://hwdojo.com/arsenal',
   },
 ];
