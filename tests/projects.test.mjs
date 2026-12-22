@@ -102,6 +102,20 @@ test("the Farsight page and Adlin's profile list the same Farsight talks", () =>
   assert.deepEqual(talks('/team/adlin-seedon-dsouza/'), onPage);
 });
 
+test('home carousel links to Farsight talks listed on the project page', () => {
+  const carousel = readPage('/').split('id="talks"')[1].split('</section>')[0];
+  const slides = carousel.match(/<article\b[^>]*>[\s\S]*?<\/article>/g) ?? [];
+  const farsight = slides.filter(slide => slide.includes('Farsight'));
+  assert.equal(farsight.length, 3);
+  const page = readPage('/research/farsight/');
+  for (const slide of farsight) {
+    const link = slide.match(/href="[^"]+"/)?.[0];
+    assert.ok(link && page.includes(link), link);
+  }
+  const sector = farsight.find(slide => slide.includes('SecTor'));
+  assert.match(sector, />1–2 Oct 2025<\/p>/);
+});
+
 test('Orbit explains overlap, cloud coverage, scene selection and local access', () => {
   const html = readPage('/research/orbit/');
   for (const label of ['full', 'partial', 'none']) {

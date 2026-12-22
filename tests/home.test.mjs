@@ -75,7 +75,7 @@ test('conference carousel links each session and credits Cloudrift on both slide
   assert.equal(slides.length, 5);
   assert.equal(slides.filter(s => s.includes('Cloudrift')).length, 2);
   for (const slide of slides) {
-    assert.match(slide, /href="https:\/\/(blackhat.com|www.appsecvillage.com)\//);
+    assert.match(slide, /href="https:\/\/((?:www\.)?blackhat\.com|www\.appsecvillage\.com)\//);
     if (slide.includes('Cloudrift')) assert.match(slide, /Developed by Hare Krishan\./);
   }
 });
