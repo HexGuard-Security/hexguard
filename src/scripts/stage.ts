@@ -48,7 +48,7 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
   let yaw = o.yaw, pitch = o.pitch, yawV = 0, pitchV = 0, tilt = 0, tiltTarget = 0;
   let cx = 0, cy = 0;
   let dragging = false, moved = 0, lastX = 0, lastY = 0, lastTouch = performance.now();
-  let visible = true, raf = 0;
+  let onScreen = true, raf = 0;
 
   const stage: Stage = {
     ctx, w: 0, h: 0, scale: 1,
@@ -105,9 +105,11 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
     if (still) render(performance.now());
   }
 
+  const active = () => onScreen && !document.hidden;
+
   function frame(now: number) {
     raf = 0;
-    if (!visible) return;
+    if (!active()) return;
     if (!dragging) {
       yaw += yawV;
       pitch += pitchV;
@@ -124,7 +126,7 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
   }
 
   function wake() {
-    if (!raf && visible && !still) raf = requestAnimationFrame(frame);
+    if (!raf && active() && !still) raf = requestAnimationFrame(frame);
   }
 
   let shown = '';
@@ -165,8 +167,8 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
   canvas.addEventListener('pointercancel', () => { dragging = false; });
   canvas.addEventListener('pointerleave', () => { tiltTarget = 0; });
 
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting && !document.hidden; wake(); }).observe(canvas);
-  document.addEventListener('visibilitychange', () => { visible = !document.hidden; wake(); });
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; wake(); }).observe(canvas);
+  document.addEventListener('visibilitychange', wake);
 
   setLabel();
   wake();

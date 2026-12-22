@@ -75,7 +75,7 @@ export function startTeardown(root: HTMLElement, still: boolean) {
   let tiltX = 0, tiltTarget = 0;
   let e = still ? 1 : 0, eV = 0, eTarget = still ? 1 : 0;
   let dragging = false, moved = 0, lastX = 0, lastY = 0, lastTouch = performance.now();
-  let visible = true, raf = 0, t0 = performance.now();
+  let onScreen = true, raf = 0, t0 = performance.now();
   const pulses = TRACES.flatMap((path, i) => [0, 0.5].map((o) => ({ path, t: (o + i * 0.13) % 1, v: 0.0016 + ((i * 37) % 10) * 0.00025 })));
 
   function resize() {
@@ -300,9 +300,11 @@ export function startTeardown(root: HTMLElement, still: boolean) {
     labels();
   }
 
+  const active = () => onScreen && !document.hidden;
+
   function frame(now: number) {
     raf = 0;
-    if (!visible) return;
+    if (!active()) return;
     // Explode spring, with a little overshoot.
     eV = (eV + (eTarget - e) * 0.045) * 0.84;
     e = Math.max(-0.05, e + eV);
@@ -322,7 +324,7 @@ export function startTeardown(root: HTMLElement, still: boolean) {
   }
 
   function wake() {
-    if (!raf && visible && !still) raf = requestAnimationFrame(frame);
+    if (!raf && active() && !still) raf = requestAnimationFrame(frame);
   }
 
   function setLabel() {
@@ -358,8 +360,8 @@ export function startTeardown(root: HTMLElement, still: boolean) {
   canvas.addEventListener('pointercancel', () => { dragging = false; });
   canvas.addEventListener('pointerleave', () => { tiltTarget = 0; });
 
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting && !document.hidden; wake(); }).observe(canvas);
-  document.addEventListener('visibilitychange', () => { visible = !document.hidden; wake(); });
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; wake(); }).observe(canvas);
+  document.addEventListener('visibilitychange', wake);
 
   // Arrive closed, then burst open.
   window.setTimeout(() => { eTarget = 1; setLabel(); }, 650);
