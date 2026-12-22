@@ -49,7 +49,7 @@ const talks = [
           <p class="venue">{t.venue}, {t.city}</p>
           <p class="title"><strong>{t.tool}</strong> — {t.title}</p>
           {t.tool === 'Cloudrift' && <p class="credit">Developed by Hare Krishan.</p>}
-          <a class="text-link" href={t.url}>View session ↗</a>
+          <a class="text-link" href={t.url} aria-label={`View session for ${t.tool} at ${t.event}`}>View session ↗</a>
         </div>
         <img width="560" height="310" alt="" src={`/images/talks/${t.city.toLowerCase().replace(' ', '-')}.svg`} />
       </article>

@@ -80,6 +80,13 @@ test('conference carousel links each session and credits Cloudrift on both slide
   }
 });
 
+test('View session links have distinct accessible names', () => {
+  const links = [...home().matchAll(/<a\b([^>]*)>View session ↗<\/a>/g)];
+  assert.ok(links.length > 1);
+  const names = links.map(([, attrs]) => attrs.match(/aria-label="([^"]+)"/)?.[1] ?? 'View session ↗');
+  assert.equal(new Set(names).size, links.length);
+});
+
 test('January magazine promotion directs readers to HW101 and serves only the cover here', () => {
   const html = home();
   const promo = html.match(/<aside\b[^>]*aria-label="HexGuard magazine"[\s\S]*?<\/aside>/)?.[0];
