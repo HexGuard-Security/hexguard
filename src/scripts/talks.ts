@@ -14,11 +14,14 @@ export function setupTalks() {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let paused = motion.matches;
   let visible = false;
+  // Temporary holds, separate from the Pause button.
+  let hovered = false;
+  let focused = false;
   let timer: number | undefined;
 
   function schedule() {
     window.clearTimeout(timer);
-    if (!paused && visible && !document.hidden) {
+    if (!paused && !hovered && !focused && visible && !document.hidden) {
       timer = window.setTimeout(() => advance(1), 3000);
     }
   }
@@ -41,11 +44,32 @@ export function setupTalks() {
     schedule();
   }
 
-  toggle.onclick = () => setPaused(!paused);
+  toggle.onclick = () => {
+    // Pressing Play lifts the current holds, so it plays at once. Pointing or focusing afresh holds again.
+    if (paused) hovered = focused = false;
+    setPaused(!paused);
+  };
   controls.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
     button.onclick = () => advance(Number(button.dataset.step));
   });
   track.addEventListener('focusin', () => setPaused(true));
+  // Touch has no resting pointer, so only a mouse can hold.
+  for (const type of ['pointerenter', 'pointerleave'] as const) {
+    section.addEventListener(type, event => {
+      if (event.pointerType !== 'mouse') return;
+      hovered = type === 'pointerenter';
+      schedule();
+    });
+  }
+  // A clicked or tapped button keeps focus after the visitor moves on, so only visible (keyboard) focus holds.
+  section.addEventListener('focusin', event => {
+    focused = (event.target as Element).matches(':focus-visible');
+    schedule();
+  });
+  section.addEventListener('focusout', () => {
+    focused = false;
+    schedule();
+  });
   track.addEventListener('scroll', () => {
     const value = `${position() + 1} / ${count}`;
     if (counter.textContent !== value) counter.textContent = value;
