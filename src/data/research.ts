@@ -79,12 +79,12 @@ export const TARGETS = [
   ['hwdojo-keypad', 'A door keypad that keeps its settings in an I²C EEPROM. Read the chip, change a setting and study the whole device.', 2],
   ['hwdojo-securegate', 'An access controller with no console and a five-pad debug header. Wire up SWD, halt the chip and read what it keeps to itself.', 1],
   ['hwdojo-cam', 'A camera board with four unlabelled test pads. Find the debug console among them, work out its baud rate and listen in.', 1],
-  ['hwdojo-door', 'A badge reader and door controller joined by a Wiegand cable, on a real terminal block you can tap.', 1],
+  ['hwdojo-door', 'A badge reader and door controller joined by a Wiegand cable, on a virtual terminal block you can tap.', 1],
   ['hwdojo-node', 'Sensor nodes on a small CAN bus with a terminated harness. Capture the frames and work out what each one means.', 1],
-  ['hwdojo-plug', 'An ESP32 smart plug that runs from USB, with no mains anywhere on it. Dump its flash and decode what it keeps in NVS.', 1],
+  ['hwdojo-plug', 'A virtual ESP32 smart plug with USB power and no mains connection. Dump its flash and decode what it keeps in NVS.', 1],
   ['hwdojo-thermostat', 'A wall thermostat for your first measurements: find ground, check each pad’s voltage and only then connect.', 1],
-  ['Glitch target', 'A board made to be glitched: a socketed chip, a shunt and a crowbar point on its core supply, and a trigger pin when the check runs.', 0],
-  ['PCB reverse-engineering board', 'Four layers, unlabelled test points and hidden traces, with an answer key. Trace it back to a schematic.', 0],
+  ['Glitch target', 'A planned board for glitching with a socketed chip, a shunt and a crowbar point on its core supply, and a trigger pin when the check runs.', 0],
+  ['PCB reverse-engineering board', 'A planned four-layer board with unlabelled test points, hidden traces and an answer key for tracing it back to a schematic.', 0],
 ].map(([name, text, labs]) => ({ name: name as string, text: text as string, labs: labs as number }));
 
 export interface OpenProject {

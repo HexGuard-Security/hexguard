@@ -13,7 +13,7 @@ test('research lists all four tools', () => {
 
 test('research shows every status', () => {
   const html = page();
-  for (const status of ['In development', 'On the drawing board', 'Coming soon']) assert.ok(html.includes(status), status);
+  for (const status of ['In development', 'On the drawing board', 'In planning']) assert.ok(html.includes(status), status);
 });
 
 test('research links SHURIKEN to its hwdojo page and points to the full arsenal', () => {
@@ -55,6 +55,10 @@ test('research shows the SHURIKEN build, 3 of 11 steps done', () => {
 
 test('research lists all eleven practice targets', () => {
   const html = page();
+  assert.match(html, /Physical versions of all eleven boards are still in planning/);
+  assert.doesNotMatch(html, /built for real/i);
+  assert.equal(html.match(/No Labs yet/g)?.length, 2);
+  assert.equal(html.match(/Runs [0-9]+ Labs?/g)?.length, 9);
   for (const t of ['hwdojo-doorlock', 'hwdojo-router', 'hwdojo-keypad', 'hwdojo-securegate', 'hwdojo-cam', 'hwdojo-door', 'hwdojo-node', 'hwdojo-plug', 'hwdojo-thermostat', 'Glitch target', 'PCB reverse-engineering board']) {
     assert.ok(html.includes(t), t);
   }
