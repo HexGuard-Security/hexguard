@@ -3,6 +3,9 @@
 // off screen or the tab is hidden, and a single still frame for reduced motion. Each scene
 // supplies its own update and draw. Plain canvas 2D, no library.
 
+// Node runs this file directly in the tests, so the import needs its extension.
+import { stepClock } from './clock.ts';
+
 export type Pt = { x: number; y: number; d: number; k: number };
 
 export const BONE = '237,233,225';
@@ -31,8 +34,9 @@ export interface SceneOptions {
   span: [number, number];
   /** Where the scene origin sits, as fractions of the canvas. */
   centre?: [number, number];
-  /** Yaw drift per frame when nobody is touching it. */
+  /** Yaw drift per step when nobody is touching it. */
   drift?: number;
+  /** Advances the scene by one step of 1/60 second. A frame may run none, one or a few. */
   update?(now: number): void;
   draw(s: Stage, now: number): void;
   tap?(): void;
@@ -49,6 +53,7 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
   let cx = 0, cy = 0;
   let dragging = false, moved = 0, lastX = 0, lastY = 0, lastTouch = performance.now();
   let onScreen = true, raf = 0;
+  const clock = stepClock();
 
   const stage: Stage = {
     ctx, w: 0, h: 0, scale: 1,
@@ -107,9 +112,7 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
 
   const active = () => onScreen && !document.hidden;
 
-  function frame(now: number) {
-    raf = 0;
-    if (!active()) return;
+  function step(now: number) {
     if (!dragging) {
       yaw += yawV;
       pitch += pitchV;
@@ -117,16 +120,25 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
       pitchV *= 0.9;
       if (now - lastTouch > 2500) yaw += o.drift ?? 0.0016;
     }
-    pitch = Math.min(o.pitchMax, Math.max(o.pitchMin, pitch));
     tilt += (tiltTarget - tilt) * 0.06;
     o.update?.(now);
+  }
+
+  function frame(now: number) {
+    raf = 0;
+    if (!active()) return;
+    for (let due = clock.steps(now); due > 0; due--) step(now);
+    // Every frame, not every step: a drag can move the pitch between steps.
+    pitch = Math.min(o.pitchMax, Math.max(o.pitchMin, pitch));
     render(now);
     setLabel();
     raf = requestAnimationFrame(frame);
   }
 
   function wake() {
-    if (!raf && active() && !still) raf = requestAnimationFrame(frame);
+    if (!active() || still) return;
+    clock.restart();
+    if (!raf) raf = requestAnimationFrame(frame);
   }
 
   let shown = '';

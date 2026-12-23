@@ -5,17 +5,24 @@ import { startTeardown } from '../src/scripts/teardown.ts';
 
 const HEROES = {
   'home page': startTeardown,
-  'inner page': (root, still) => runStage(root, still, {
-    yaw: 0, pitch: 0.5, pitchMin: 0, pitchMax: 1, span: [100, 100], draw() {},
-  }),
+  // Draws one line that turns with the stage's yaw at one end and counts updates at the other.
+  'inner page': (root, still) => {
+    let updates = 0;
+    runStage(root, still, {
+      yaw: 0, pitch: 0.5, pitchMin: 0, pitchMax: 1, span: [100, 100],
+      update() { updates++; },
+      draw(s) { s.line(s.project(10, 0, 0), { x: updates, y: 0 }, ''); },
+    });
+  },
 };
 
 // Starts a hero against stubbed browser objects. Frames only run when the test calls step().
 function mount(t, start, still = false) {
-  let frames = [], draws = 0, intersect, visibility;
+  let frames = [], timers = [], picture = [], draws = 0, intersect, visibility;
   const ctx = new Proxy({}, {
     get: (_, name) => (...args) => {
-      if (name === 'clearRect') draws++;
+      if (name === 'clearRect') { draws++; picture = []; }
+      picture.push([name, ...args]);
       if (name === 'measureText') return { width: args[0].length * 6 };
       if (name === 'createRadialGradient') return { addColorStop() {} };
     },
@@ -31,7 +38,7 @@ function mount(t, start, still = false) {
     classList: { add() {} },
   };
   const stubs = {
-    window: { devicePixelRatio: 1, setTimeout() {} },
+    window: { devicePixelRatio: 1, setTimeout: (fn) => timers.push(fn) },
     document: {
       hidden: false,
       addEventListener: (type, fn) => { if (type === 'visibilitychange') visibility = fn; },
@@ -53,16 +60,51 @@ function mount(t, start, still = false) {
   return {
     scroll: (isIntersecting) => intersect([{ isIntersecting }]),
     setHidden: (hidden) => { stubs.document.hidden = hidden; visibility(new Event('visibilitychange')); },
-    // Runs the queued frames and returns how many of them drew.
-    step() {
+    // Runs the timers set so far, such as the one that opens the home page device.
+    runTimers() { for (const fn of timers.splice(0)) fn(); },
+    // Runs the queued frames at a timestamp and returns how many of them drew.
+    step(now = performance.now()) {
       const queued = frames, before = draws;
       frames = [];
-      for (const fn of queued) fn(performance.now());
+      for (const fn of queued) fn(now);
       return draws - before;
     },
     queued: () => frames.length,
     draws: () => draws,
+    // Everything the last frame drew, except colours.
+    picture: () => JSON.stringify(picture),
   };
+}
+
+const STEP = 1000 / 60;
+// Late enough that both heroes drift from the first frame, as if untouched for a while.
+const START = performance.now() + 60_000;
+
+// Starts a hero on screen and learns what it looks like after each update, by drawing one
+// frame every 1/60 second. Then play() can tell how many updates a hero has had from its picture.
+async function countUpdates(t, start, check) {
+  const looks = [];
+  const begin = (t) => {
+    const hero = mount(t, start);
+    hero.scroll(true);
+    hero.runTimers();
+    return hero;
+  };
+  await t.test('one update per frame at 60 frames per second', (t) => {
+    const hero = begin(t);
+    for (let i = 0; i < 100; i++) {
+      assert.equal(hero.step(START + i * STEP), 1);
+      looks.push(hero.picture());
+    }
+    assert.equal(new Set(looks).size, looks.length);
+  });
+  const play = (hero, now) => {
+    assert.equal(hero.step(now), 1);
+    const updates = looks.indexOf(hero.picture()) + 1;
+    assert.ok(updates > 0, 'the picture matches a whole number of updates');
+    return updates;
+  };
+  await check(begin, play);
 }
 
 for (const [name, start] of Object.entries(HEROES)) {
@@ -113,4 +155,48 @@ for (const [name, start] of Object.entries(HEROES)) {
     assert.ok(hero.draws() > 0);
     assert.equal(hero.queued(), 0);
   });
+
+  test(`${name} hero moves at the same speed on every display`, (t) => countUpdates(t, start, async (begin, play) => {
+    for (const fps of [30, 60, 120]) {
+      await t.test(`${fps} frames per second`, (t) => {
+        const hero = begin(t);
+        const first = play(hero, START);
+        let updates;
+        for (let i = 1; i <= fps; i++) updates = play(hero, START + (i * 1000) / fps);
+        assert.ok(Math.abs(updates - first - 60) <= 1, `${updates - first} updates in one second`);
+      });
+    }
+    await t.test('uneven frame times at 60 frames per second', (t) => {
+      const hero = begin(t);
+      for (let i = 0; i < 60; i++) assert.equal(play(hero, START + i * STEP + (i % 2 ? 2 : 0)), i + 1);
+    });
+  }));
+
+  test(`${name} hero never replays a long pause`, (t) => countUpdates(t, start, async (begin, play) => {
+    await t.test('a long frame catches up by a few updates only', (t) => {
+      const hero = begin(t);
+      const before = play(hero, START);
+      const after = play(hero, START + 10_000);
+      assert.ok(after - before <= 5, `${after - before} updates after a long frame`);
+      assert.equal(play(hero, START + 10_000 + STEP), after + 1);
+    });
+
+    const pauses = {
+      'off screen': [(hero) => hero.scroll(false), (hero) => hero.scroll(true)],
+      'in a hidden tab': [(hero) => hero.setHidden(true), (hero) => hero.setHidden(false)],
+    };
+    for (const [where, [leave, comeBack]] of Object.entries(pauses)) {
+      for (const ran of [true, false]) {
+        await t.test(`${where}, ${ran ? 'loop stopped' : 'queued frame still waiting'}`, (t) => {
+          const hero = begin(t);
+          const before = play(hero, START);
+          leave(hero);
+          if (ran) assert.equal(hero.step(START + STEP), 0);
+          comeBack(hero);
+          assert.equal(play(hero, START + 10_000), before + 1);
+          assert.equal(play(hero, START + 10_000 + STEP), before + 2);
+        });
+      }
+    }
+  }));
 }
