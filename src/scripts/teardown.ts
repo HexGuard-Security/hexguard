@@ -2,6 +2,9 @@
 // PCB, chips, silicon die, firmware) on a spring. Signals run along the PCB traces. Drag to spin
 // it with inertia; tap to close it and open it again. Plain canvas 2D, no library.
 
+// Node runs this file directly in the tests, so the import needs its extension.
+import { stepClock } from './clock.ts';
+
 type V2 = [number, number];
 type Pt = { x: number; y: number; d: number; k: number };
 
@@ -76,6 +79,7 @@ export function startTeardown(root: HTMLElement, still: boolean) {
   let e = still ? 1 : 0, eV = 0, eTarget = still ? 1 : 0;
   let dragging = false, moved = 0, lastX = 0, lastY = 0, lastTouch = performance.now();
   let onScreen = true, raf = 0, t0 = performance.now();
+  const clock = stepClock();
   const pulses = TRACES.flatMap((path, i) => [0, 0.5].map((o) => ({ path, t: (o + i * 0.13) % 1, v: 0.0016 + ((i * 37) % 10) * 0.00025 })));
 
   function resize() {
@@ -302,9 +306,8 @@ export function startTeardown(root: HTMLElement, still: boolean) {
 
   const active = () => onScreen && !document.hidden;
 
-  function frame(now: number) {
-    raf = 0;
-    if (!active()) return;
+  // Advances the animation by 1/60 second.
+  function step(now: number) {
     // Explode spring, with a little overshoot.
     eV = (eV + (eTarget - e) * 0.045) * 0.84;
     e = Math.max(-0.05, e + eV);
@@ -316,15 +319,24 @@ export function startTeardown(root: HTMLElement, still: boolean) {
       pitchV *= 0.9;
       if (now - lastTouch > 2500) yaw += 0.0016;
     }
-    pitch = Math.min(0.85, Math.max(0.42, pitch));
     tiltX += (tiltTarget - tiltX) * 0.06;
     for (const p of pulses) p.t = (p.t + p.v) % 1;
+  }
+
+  function frame(now: number) {
+    raf = 0;
+    if (!active()) return;
+    for (let due = clock.steps(now); due > 0; due--) step(now);
+    // Every frame, not every step: a drag can move the pitch between steps.
+    pitch = Math.min(0.85, Math.max(0.42, pitch));
     draw(now);
     raf = requestAnimationFrame(frame);
   }
 
   function wake() {
-    if (!raf && active() && !still) raf = requestAnimationFrame(frame);
+    if (!active() || still) return;
+    clock.restart();
+    if (!raf) raf = requestAnimationFrame(frame);
   }
 
   function setLabel() {
