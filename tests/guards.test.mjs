@@ -27,10 +27,10 @@ test('no page offers assessment services or mentions AI tooling', () => {
   }
 });
 
-// The home page and the three pages with hero art each load one script, from a local file.
-const SCRIPTED = ['index.html', 'research/index.html', 'about/index.html', 'contact/index.html'];
+// The home page, the three pages with hero art and the two talk lists with an "Upcoming" tag each load one script, from a local file.
+const SCRIPTED = ['index.html', 'research/index.html', 'about/index.html', 'contact/index.html', 'research/farsight/index.html', 'team/adlin-seedon-dsouza/index.html'];
 
-test('only the hero pages run a script, loaded from hexguard.net, never inline', () => {
+test('only the hero and talk list pages run a script, loaded from hexguard.net, never inline', () => {
   for (const { name, html } of pages) {
     const tags = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
     if (!SCRIPTED.includes(name)) {
