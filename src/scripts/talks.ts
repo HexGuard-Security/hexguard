@@ -18,6 +18,9 @@ export function setupTalks() {
   let hovered = false;
   let focused = false;
   let timer: number | undefined;
+  // The talk the last move is heading for. Cleared once the track rests or the visitor moves it.
+  let target: number | undefined;
+  let rest: number | undefined;
 
   function schedule() {
     window.clearTimeout(timer);
@@ -26,9 +29,18 @@ export function setupTalks() {
     }
   }
 
+  // Not every browser has 'scrollend', so a short gap without scroll events counts as rest.
+  function awaitRest() {
+    window.clearTimeout(rest);
+    rest = window.setTimeout(() => { target = undefined; }, 150);
+  }
+
   function advance(step: number) {
-    const current = position();
+    // Mid-scroll the position still rounds to the old talk, so quick presses count from the target.
+    const current = target ?? position();
     const next = (current + step + count) % count;
+    target = next;
+    awaitRest();
     track.scrollTo({
       left: next * track.clientWidth,
       behavior: !motion.matches && Math.abs(next - current) === 1 ? 'smooth' : 'instant',
@@ -70,7 +82,11 @@ export function setupTalks() {
     focused = false;
     schedule();
   });
+  for (const type of ['wheel', 'pointerdown', 'touchmove', 'keydown', 'focusin']) {
+    track.addEventListener(type, () => { target = undefined; }, { passive: true });
+  }
   track.addEventListener('scroll', () => {
+    awaitRest();
     const value = `${position() + 1} / ${count}`;
     if (counter.textContent !== value) counter.textContent = value;
   });
