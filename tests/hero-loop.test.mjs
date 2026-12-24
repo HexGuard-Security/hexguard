@@ -388,6 +388,106 @@ test('research hero offers drag and tap, and says when a glitch lands', (t) => {
   assert.equal(hero.cursor(), undefined);
 });
 
+// Starts the research hero from a fresh copy of its module, so TRY and HITS start from the
+// beginning. Every random number the scene asks for is `roll`: 0 makes a sweep land, 0.99 makes it fail.
+let copies = 0;
+async function openGlitch(t, still = false) {
+  const { startGlitch: start } = await import(`../src/scripts/glitch.ts?copy=${++copies}`);
+  let roll = 0.99, frames = 0;
+  t.mock.method(Math, 'random', () => roll);
+  const hero = mount(t, start, still);
+  if (!still) hero.scroll(true);
+  const readout = () => {
+    const text = JSON.parse(hero.picture()).filter(([name]) => name === 'fillText').map(([, words]) => words);
+    const after = (name) => Number(text[text.indexOf(name) + 1]);
+    return { tries: after('TRY'), hits: after('HITS'), result: text.find((words) => words.startsWith('> ')) };
+  };
+  const next = () => { hero.step(START + frames++ * STEP); return readout(); };
+  return {
+    readout,
+    next,
+    setRoll(value) { roll = value; },
+    tap(value) {
+      roll = value;
+      hero.fire('pointerdown', 200, 200);
+      hero.fire('pointerup', 200, 200);
+    },
+    // Runs to the end of the sweep in progress. Returns its readouts, one per update, and leaves
+    // the next sweep on its first frame.
+    sweep() {
+      const seen = [next()];
+      for (let now = next(); now.tries === seen[0].tries; now = next()) {
+        seen.push(now);
+        assert.ok(seen.length < 1000, 'the sweep ends');
+      }
+      return seen;
+    },
+  };
+}
+
+// Checks that a sweep is armed first and then shows one result to its end, with these HITS.
+function checkSweep(seen, result, armedHits, finalHits) {
+  const shown = seen.findIndex((now) => now.result !== '> ARMED');
+  assert.ok(shown > 0, 'the sweep starts armed and then shows a result');
+  for (const now of seen.slice(0, shown)) assert.equal(now.hits, armedHits);
+  for (const now of seen.slice(shown)) assert.deepEqual([now.result, now.hits], [result, finalHits]);
+}
+
+test('research hero counts a tapped hit once, when the result line shows it', async (t) => {
+  const hero = await openGlitch(t);
+  hero.tap(0);
+  hero.next();
+  hero.setRoll(0.99); // the sweep after this one fails
+  checkSweep(hero.sweep(), '> CHECK SKIPPED', 0, 1);
+  checkSweep(hero.sweep(), '> NO EFFECT', 1, 1);
+});
+
+test('research hero counts a hit on a sweep it starts itself in the same way', async (t) => {
+  const hero = await openGlitch(t);
+  hero.setRoll(0); // the first sweep always fails; the ones after it land
+  checkSweep(hero.sweep(), '> NO EFFECT', 0, 0);
+  checkSweep(hero.sweep(), '> CHECK SKIPPED', 0, 1);
+  checkSweep(hero.sweep(), '> CHECK SKIPPED', 1, 2);
+});
+
+test('research hero adds no hit for a failed glitch', async (t) => {
+  const hero = await openGlitch(t);
+  hero.tap(0.99);
+  checkSweep(hero.sweep(), '> NO EFFECT', 0, 0);
+});
+
+test('research hero adds no hit for a glitch replaced by a tap before it lands', async (t) => {
+  // How many updates a tapped sweep that will succeed stays armed for.
+  const first = await openGlitch(t);
+  first.tap(0);
+  const armed = first.sweep().filter((now) => now.result === '> ARMED').length;
+
+  // Replace it straight away, part-way, and on the last update before it lands.
+  for (const updates of [0, 1, 40, armed]) {
+    const hero = await openGlitch(t);
+    const { tries } = hero.next();
+    hero.tap(0);
+    for (let i = 0; i < updates; i++) assert.equal(hero.next().result, '> ARMED');
+    hero.tap(0.99);
+    const seen = hero.sweep();
+    assert.equal(seen[0].tries, tries + 2, 'both taps count as tries');
+    checkSweep(seen, '> NO EFFECT', 0, 0);
+  }
+});
+
+test('research hero keeps a hit that has landed when the next tap comes', async (t) => {
+  const hero = await openGlitch(t);
+  hero.tap(0);
+  while (hero.next().result === '> ARMED');
+  hero.tap(0);
+  checkSweep(hero.sweep(), '> CHECK SKIPPED', 1, 2);
+});
+
+test('research hero still picture shows one hit with reduced motion', async (t) => {
+  const { hits, result } = (await openGlitch(t, true)).readout();
+  assert.deepEqual([result, hits], ['> CHECK SKIPPED', 1]);
+});
+
 test('about hero offers drag while it builds, and tap once it is built', (t) => {
   const hero = mount(t, startAssemble);
   assert.equal(hero.label(), 'ASSEMBLING · DRAG TO ROTATE');
