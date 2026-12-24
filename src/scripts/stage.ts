@@ -51,7 +51,7 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
 
   let yaw = o.yaw, pitch = o.pitch, yawV = 0, pitchV = 0, tilt = 0, tiltTarget = 0;
   let cx = 0, cy = 0;
-  let dragging = false, moved = 0, lastX = 0, lastY = 0, lastTouch = performance.now();
+  let dragging = false, dragId = 0, moved = 0, lastX = 0, lastY = 0, lastTouch = performance.now();
   let onScreen = true, raf = 0;
   const clock = stepClock();
 
@@ -158,12 +158,17 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
     return;
   }
 
+  // One pointer at a time holds the model: the first finger, or the mouse with its main button.
+  // Until it lets go, every other pointer is ignored.
+  const ignored = (ev: PointerEvent) => dragging && ev.pointerId !== dragId;
   canvas.addEventListener('pointerdown', (ev) => {
-    dragging = true; moved = 0; lastX = ev.clientX; lastY = ev.clientY; lastTouch = performance.now();
+    if (dragging || !ev.isPrimary || ev.button !== 0) return;
+    dragging = true; dragId = ev.pointerId; moved = 0; lastX = ev.clientX; lastY = ev.clientY; lastTouch = performance.now();
     yawV = pitchV = 0;
     canvas.setPointerCapture(ev.pointerId);
   });
   canvas.addEventListener('pointermove', (ev) => {
+    if (ignored(ev)) return;
     const r = canvas.getBoundingClientRect();
     tiltTarget = ((ev.clientX - r.left) / r.width - 0.5) * 0.25;
     if (!dragging) return;
@@ -179,13 +184,13 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
     // The press zeroed the speeds, so if there is any speed here, lastTouch is the time of the last move.
     if (performance.now() - lastTouch > 100) yawV = pitchV = 0;
   };
-  canvas.addEventListener('pointerup', () => {
-    if (!dragging) return;
+  canvas.addEventListener('pointerup', (ev) => {
+    if (!dragging || ignored(ev)) return;
     release(); lastTouch = performance.now();
     if (moved < 6 && o.tap) { o.tap(); setLabel(); }
   });
-  canvas.addEventListener('pointercancel', () => { if (dragging) release(); });
-  canvas.addEventListener('pointerleave', () => { tiltTarget = 0; });
+  canvas.addEventListener('pointercancel', (ev) => { if (dragging && !ignored(ev)) release(); });
+  canvas.addEventListener('pointerleave', (ev) => { if (!ignored(ev)) tiltTarget = 0; });
 
   new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; wake(); }).observe(canvas);
   document.addEventListener('visibilitychange', wake);
