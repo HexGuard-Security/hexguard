@@ -56,7 +56,6 @@ function newSweep(force = false) {
   gx = -20 + Math.random() * 40;
   gw = 2 + Math.random() * 6;
   hit = force ? Math.random() < 0.6 : Math.random() < 0.3;
-  if (hit) hits++;
   cursor = X0;
 }
 
@@ -160,6 +159,8 @@ export function startGlitch(root: HTMLElement, still: boolean) {
           sparks.push({ x: gx, y: 11, z: 6, vx: (Math.random() - 0.3) * 1.2, vy: (Math.random() - 0.5) * 1.2, vz: Math.random() * 1.6, life: 1 });
         }
       }
+      // Count a hit only as the result line shows it, so the readout never gives it away early.
+      if (hit && before <= gx + gw && cursor > gx + gw) hits++;
       flash *= 0.92;
       for (const k of sparks) { k.x += k.vx; k.y += k.vy; k.z += k.vz; k.vz -= 0.06; k.life -= 0.025; }
       sparks = sparks.filter((k) => k.life > 0 && k.z > -1);
