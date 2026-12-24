@@ -19,13 +19,18 @@ function element(props = {}) {
 // Starts the slideshow on screen against stubbed browser objects. Time only moves when the test calls wait().
 function mount(t, reduced = false) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  let intersect, moves = 0;
+  let intersect, moves = 0, held = false, destination = 0;
   const toggle = element(), counter = element();
   const previous = element({ dataset: { step: '-1' } }), next = element({ dataset: { step: '1' } });
   const track = element({
     children: { length: 5 }, clientWidth: 100, scrollLeft: 0,
-    scrollTo({ left }) { this.scrollLeft = left; moves++; this.fire('scroll'); },
+    scrollTo({ left, behavior }) {
+      moves++;
+      destination = left;
+      if (!held || behavior !== 'smooth') roll(left);
+    },
   });
+  const roll = (left) => { track.scrollLeft = left; track.fire('scroll'); };
   const controls = element({
     hidden: true,
     querySelector: (selector) => (selector === '.rotation' ? toggle : counter),
@@ -60,7 +65,11 @@ function mount(t, reduced = false) {
   const scroll = (isIntersecting) => intersect([{ isIntersecting }]);
   scroll(true);
   return {
-    toggle, previous, next, track, scroll,
+    toggle, previous, next, track, scroll, roll,
+    // From here smooth scrolls stay where they are until the test calls roll() or finish(). Instant ones still jump.
+    hold() { held = true; },
+    finish() { roll(destination); },
+    press(...buttons) { for (const button of buttons) button.onclick(); },
     enter: (pointerType = 'mouse') => section.fire('pointerenter', { pointerType }),
     leave: (pointerType = 'mouse') => section.fire('pointerleave', { pointerType }),
     // Focus events bubble, so the track hears them before the section.
@@ -220,4 +229,104 @@ test('turning reduced motion off does not lift a hold', (t) => {
   assert.equal(talks.wait(WAIT * 3), 0);
   talks.leave();
   assert.equal(talks.wait(), 1);
+});
+
+test('quick presses each move one talk', (t) => {
+  const talks = mount(t);
+  const { next, previous } = talks;
+  talks.hold();
+  talks.press(next);
+  talks.roll(30);
+  talks.press(next);
+  talks.finish();
+  assert.equal(talks.counter(), '3 / 5');
+
+  talks.press(previous);
+  talks.roll(170);
+  talks.press(previous);
+  talks.finish();
+  assert.equal(talks.counter(), '1 / 5');
+
+  talks.press(next, next, next);
+  talks.finish();
+  assert.equal(talks.counter(), '4 / 5');
+  talks.press(previous, previous, previous);
+  talks.finish();
+  assert.equal(talks.counter(), '1 / 5');
+});
+
+test('a quick change of direction returns to the starting talk', (t) => {
+  const talks = mount(t);
+  const { next, previous } = talks;
+  talks.roll(200);
+  talks.wait(200);
+  talks.hold();
+  for (const [first, second, partWay] of [[next, previous, 230], [next, previous, 270], [previous, next, 170], [previous, next, 130]]) {
+    talks.press(first);
+    talks.roll(partWay);
+    talks.press(second);
+    talks.finish();
+    assert.equal(talks.counter(), '3 / 5');
+  }
+});
+
+test('quick presses wrap at both ends', (t) => {
+  const talks = mount(t);
+  const { next, previous } = talks;
+  talks.hold();
+  talks.press(previous);
+  assert.equal(talks.counter(), '5 / 5');
+  talks.press(next);
+  assert.equal(talks.counter(), '1 / 5');
+
+  talks.press(previous, previous);
+  talks.finish();
+  assert.equal(talks.counter(), '4 / 5');
+
+  // The first press is still scrolling to the last talk when the second one wraps.
+  talks.press(next);
+  talks.roll(330);
+  talks.press(next);
+  assert.equal(talks.counter(), '1 / 5');
+  talks.press(next);
+  talks.finish();
+  assert.equal(talks.counter(), '2 / 5');
+
+  talks.press(previous);
+  talks.roll(70);
+  talks.press(previous);
+  assert.equal(talks.counter(), '5 / 5');
+});
+
+test('a press after a manual scroll counts from the talk on screen', (t) => {
+  const talks = mount(t);
+  talks.hold();
+  for (const type of ['wheel', 'pointerdown', 'touchmove', 'keydown', 'focusin']) {
+    talks.press(talks.next);
+    talks.roll(30);
+    talks.track.fire(type);
+    talks.roll(300);
+    talks.press(talks.next);
+    talks.finish();
+    assert.equal(talks.counter(), '5 / 5', type);
+    talks.roll(0);
+    talks.wait(200);
+  }
+});
+
+test('an interrupted move is forgotten once the track rests, without scrollend', (t) => {
+  const talks = mount(t);
+  talks.hold();
+  talks.press(talks.next);
+  // The target lasts as long as scroll events keep coming.
+  for (const left of [10, 20, 30]) {
+    talks.wait(100);
+    talks.roll(left);
+  }
+  talks.press(talks.next);
+  talks.roll(300);
+  talks.wait(200);
+  talks.press(talks.next);
+  talks.finish();
+  assert.equal(talks.counter(), '5 / 5');
 });
