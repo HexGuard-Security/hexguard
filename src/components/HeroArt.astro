@@ -23,6 +23,10 @@ const { scene, coord } = Astro.props;
   import { startAssemble } from '../scripts/assemble';
   import { startGlitch } from '../scripts/glitch';
   import { startSignal } from '../scripts/signal';
+  import { showUpcoming } from '../scripts/upcoming';
+
+  // Each page loads one script, so this one also handles the tags on Contact.
+  showUpcoming();
 
   const SCENES = { glitch: startGlitch, assemble: startAssemble, signal: startSignal };
   const root = document.querySelector<HTMLElement>('[data-hero]');

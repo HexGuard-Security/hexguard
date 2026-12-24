@@ -20,6 +20,7 @@ The site is static [Astro](https://astro.build): pages in `src/pages`, shared la
 |---|---|
 | `src/data/site.ts` | Legal name, CIN, address, contact emails, social links |
 | `src/data/arsenal.ts` | Research tools. **Mirrors [hwdojo.com/arsenal](https://hwdojo.com/arsenal)**: update it when that page changes. |
+| `src/data/events.ts` | Start time of Black Hat Asia 2027, for the "Upcoming" tags on Contact, Farsight and Adlin's page. The home page keeps its own copy in `src/components/Talks.astro`; a test checks they match. |
 | `src/data/team.ts` | Team members, alphabetical by first name |
 | `src/data/research.ts` | Research page details: SHURIKEN and the practice targets (**mirror hwdojo.com/arsenal**), and the open-source projects (from their GitHub READMEs) |
 | `src/data/starter-pack.ts` | Sections and chapters listed on the Hardware Hacking Starter Pack page, taken from [its repo](https://github.com/seedon198/Hardware-Hacking-Starter-Pack) |
@@ -29,7 +30,7 @@ The site is static [Astro](https://astro.build): pages in `src/pages`, shared la
 `pnpm test` builds the site, then checks it. The main rules, in `tests/guards.test.mjs`, apply to every built page:
 
 - **Wording:** the text must not contain "pentest", "penetration test", "VAPT", "consultation", "engagement", "our services" or "clients".
-- **Scripts:** home, Research, About and Contact must each load exactly one script, from a local file and never inline. Every other page must have none.
+- **Scripts:** home, Research, About, Contact, Farsight and Adlin's page must each load exactly one script, from a local file and never inline. Every other page must have none.
 - **Other sites:** every `src` and `<link>` address must be a local path starting with `/`, except the canonical link.
 - **Links:** internal links must point to a built page or file, and page links must end in `/`. Links with `target="_blank"` need `rel="noopener"`.
 - **Email addresses:** no raw addresses or `mailto:` links. Write `name [at] domain`, using `spell()` from `src/data/site.ts`.

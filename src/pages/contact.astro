@@ -1,5 +1,6 @@
 ---
 import HeroArt from '../components/HeroArt.astro';
+import { BLACK_HAT_ASIA_2027_START } from '../data/events';
 import { COMPANY, EMAILS, HWDOJO_URL, SOCIALS, spell } from '../data/site';
 import Base from '../layouts/Base.astro';
 
@@ -27,7 +28,7 @@ const AVOID = [
 ];
 
 const EVENTS = [
-  ['Black Hat Asia 2027', 'Arsenal · Singapore', 'Upcoming'],
+  ['Black Hat Asia 2027', 'Arsenal · Singapore', BLACK_HAT_ASIA_2027_START],
   ['Black Hat Europe 2026', 'Arsenal · London'],
   ['DEF CON 34', 'AppSec Village · Las Vegas'],
   ['SecTor 2025 and 2026', 'Arsenal · Toronto'],
@@ -162,9 +163,9 @@ const handle = (href: string) => {
         <p class="note">Want us at yours? {spell(EMAILS.press)}</p>
       </div>
       <ul class="events">
-        {EVENTS.map(([name, where, tag]) => (
+        {EVENTS.map(([name, where, start]) => (
           <li>
-            <span class="ev-name">{name}{tag && <span class="tag">{tag}</span>}</span>
+            <span class="ev-name">{name}{start && <span class="tag" data-start={start} hidden>Upcoming</span>}</span>
             <span class="ev-where">{where}</span>
           </li>
         ))}
@@ -307,7 +308,7 @@ const handle = (href: string) => {
   .events li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding: 1rem 0; border-bottom: 1px solid var(--hg-stone-dark); }
   .ev-name { font-weight: 500; }
   .ev-where { font-size: 0.8125rem; color: var(--hg-stone-light); }
-  .tag {
+  .tag:not([hidden]) {
     display: inline-block; margin-left: 0.6rem; padding: 0.1rem 0.45rem; font-size: 0.625rem; vertical-align: middle;
     letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-ink); background: var(--hg-signal);
   }

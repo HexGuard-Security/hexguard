@@ -3,6 +3,7 @@
 // Re-check this page against the repo when a new release ships.
 import CodeBlock from '../../components/CodeBlock.astro';
 import ProjectIntro from '../../components/ProjectIntro.astro';
+import { BLACK_HAT_ASIA_2027_START } from '../../data/events';
 import Base from '../../layouts/Base.astro';
 import '../../styles/project.css';
 
@@ -16,7 +17,7 @@ const TALKS = [
     where: 'Singapore · 28 February – 3 March 2027',
     title: 'Farsight: Turning OSINT into Actionable Attack Surface Intelligence',
     href: 'https://blackhat.com/asia/arsenal/schedule/index.html#farsight-turning-osint-into-actionable-attack-surface-intelligence-58775',
-    upcoming: true,
+    start: BLACK_HAT_ASIA_2027_START,
   },
   {
     event: 'DEF CON 34, AppSec Village',
@@ -112,7 +113,7 @@ python -m farsight web`;
     <ul class="rows">
       {TALKS.map((t) => (
         <li>
-          <p class="event">{t.event} <span class="where">· {t.where}</span>{t.upcoming && <span class="tag">Upcoming</span>}</p>
+          <p class="event">{t.event} <span class="where">· {t.where}</span>{t.start && <span class="tag" data-start={t.start} hidden>Upcoming</span>}</p>
           <a class="row-title" href={t.href} {...ext}>{t.title} <span aria-hidden="true">↗</span></a>
         </li>
       ))}
@@ -208,10 +209,15 @@ python -m farsight web`;
       <p>Only scan domains and networks you own or have permission to test.</p>
     </div>
   </section>
+
+<script>
+  import { showUpcoming } from '../../scripts/upcoming';
+  showUpcoming();
+</script>
 </Base>
 <style>
   .rows .event { margin: 0 0 0.35rem; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-bone); }
-  .rows .tag {
+  .rows .tag:not([hidden]) {
     display: inline-block; margin-left: 0.6rem; padding: 0.1rem 0.45rem; font-size: 0.625rem;
     letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-ink); background: var(--hg-signal);
   }
