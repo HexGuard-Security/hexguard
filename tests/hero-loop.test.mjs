@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 import { runStage } from '../src/scripts/stage.ts';
 import { startTeardown } from '../src/scripts/teardown.ts';
 
 const HEROES = {
   'home page': startTeardown,
   // Draws one line that turns with the stage's yaw at one end and counts updates at the other.
+  // A tap moves the counting end a long way, so it shows in the picture.
   'inner page': (root, still) => {
     let updates = 0;
     runStage(root, still, {
       yaw: 0, pitch: 0.5, pitchMin: 0, pitchMax: 1, span: [100, 100],
       update() { updates++; },
+      tap() { updates += 1000; },
       draw(s) { s.line(s.project(10, 0, 0), { x: updates, y: 0 }, ''); },
     });
   },
@@ -19,6 +21,7 @@ const HEROES = {
 // Starts a hero against stubbed browser objects. Frames only run when the test calls step().
 function mount(t, start, still = false) {
   let frames = [], timers = [], picture = [], draws = 0, intersect, visibility;
+  const listeners = {};
   const ctx = new Proxy({}, {
     get: (_, name) => (...args) => {
       if (name === 'clearRect') { draws++; picture = []; }
@@ -31,7 +34,8 @@ function mount(t, start, still = false) {
   const canvas = {
     getContext: () => ctx,
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 400 }),
-    addEventListener() {},
+    addEventListener(type, fn) { (listeners[type] ??= []).push(fn); },
+    setPointerCapture() {},
   };
   const root = {
     querySelector: (selector) => (selector === 'canvas' ? canvas : null),
@@ -60,6 +64,8 @@ function mount(t, start, still = false) {
   return {
     scroll: (isIntersecting) => intersect([{ isIntersecting }]),
     setHidden: (hidden) => { stubs.document.hidden = hidden; visibility(new Event('visibilitychange')); },
+    // Sends the canvas a pointer event.
+    fire(type, clientX, clientY) { for (const fn of listeners[type] ?? []) fn({ clientX, clientY, pointerId: 1 }); },
     // Runs the timers set so far, such as the one that opens the home page device.
     runTimers() { for (const fn of timers.splice(0)) fn(); },
     // Runs the queued frames at a timestamp and returns how many of them drew.
@@ -199,4 +205,93 @@ for (const [name, start] of Object.entries(HEROES)) {
       }
     }
   }));
+}
+
+// Plays a script of pointer events and frames on a new hero, with the time under the test's
+// control, and returns everything the last frame drew. Scripts with the same number of frames
+// draw the same picture if they leave the model turned the same way.
+function handle(start, script) {
+  const undo = [];
+  let now = START;
+  const time = mock.method(performance, 'now', () => now);
+  try {
+    const hero = mount({ after: (fn) => undo.push(fn) }, start);
+    hero.scroll(true);
+    hero.runTimers();
+    script({
+      // Presses, then moves once by this many pixels. Every drag ends mid-canvas, where the
+      // model does not lean towards the pointer.
+      drag([dx, dy]) {
+        hero.fire('pointerdown', 200 - dx, 200 - dy);
+        hero.fire('pointermove', 200, 200);
+      },
+      press: () => hero.fire('pointerdown', 200, 200),
+      release: (type = 'pointerup') => hero.fire(type, 200, 200),
+      frames(count) {
+        for (let i = 0; i < count; i++) assert.equal(hero.step(now += STEP), 1);
+      },
+    });
+    return JSON.parse(hero.picture()).flat(Infinity);
+  } finally {
+    for (const fn of undo) fn();
+    time.mock.restore();
+  }
+}
+
+// Whether two pictures match, allowing for rounding.
+const same = (a, b) => a.length === b.length
+  && a.every((v, i) => (typeof v === 'number' ? Math.abs(v - b[i]) < 1e-6 : v === b[i]));
+
+const FLICK = [40, 2];
+// The drag that puts the model where a flick has spun it to after this many updates. The spin
+// loses 5% of its sideways speed and 10% of its up and down speed at each one.
+const spun = ([dx, dy], updates) => [
+  dx * (1 + (1 - 0.95 ** updates) / 0.05),
+  dy * (1 + (1 - 0.9 ** updates) / 0.1),
+];
+
+for (const [name, start] of Object.entries(HEROES)) {
+  for (const type of ['pointerup', 'pointercancel']) {
+    test(`${name} hero keeps spinning at full strength after a flick ends with ${type}`, () => {
+      // Let go at once, and after 5 frames (83 ms).
+      for (const wait of [0, 5]) {
+        const flicked = handle(start, (hand) => {
+          hand.drag(FLICK); hand.frames(wait); hand.release(type); hand.frames(60);
+        });
+        const expected = handle(start, (hand) => { hand.drag(spun(FLICK, 60)); hand.frames(wait + 60); });
+        assert.ok(same(flicked, expected), `let go after ${wait} frames`);
+      }
+    });
+
+    test(`${name} hero stays where it was put when a drag held still ends with ${type}`, () => {
+      // Hold for 7 frames (117 ms), and for a second.
+      for (const wait of [7, 60]) {
+        const letGo = handle(start, (hand) => {
+          hand.drag(FLICK); hand.frames(wait); hand.release(type); hand.frames(60);
+        });
+        const stillHeld = handle(start, (hand) => { hand.drag(FLICK); hand.frames(wait + 60); });
+        assert.ok(same(letGo, stillHeld), `held for ${wait} frames`);
+      }
+    });
+
+    test(`${name} hero stops when pressed while spinning, and the press ends with ${type}`, () => {
+      const pressed = handle(start, (hand) => {
+        hand.drag(FLICK); hand.release(); hand.frames(20);
+        hand.press(); hand.release(type); hand.frames(60);
+      });
+      // The same press on a model already at rest in that position.
+      const atRest = handle(start, (hand) => {
+        hand.drag(spun(FLICK, 20)); hand.frames(20); hand.release();
+        hand.press(); hand.release(type); hand.frames(60);
+      });
+      assert.ok(same(pressed, atRest));
+    });
+  }
+
+  test(`${name} hero still takes a press and release as a tap, but not a cancelled press`, () => {
+    const press = (type) => handle(start, (hand) => { hand.press(); hand.release(type); hand.frames(60); });
+    const untouched = handle(start, (hand) => hand.frames(60));
+    assert.ok(!same(press('pointerup'), untouched));
+    assert.ok(same(press('pointercancel'), untouched));
+  });
 }

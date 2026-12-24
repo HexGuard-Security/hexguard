@@ -159,6 +159,7 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
 
   canvas.addEventListener('pointerdown', (ev) => {
     dragging = true; moved = 0; lastX = ev.clientX; lastY = ev.clientY; lastTouch = performance.now();
+    yawV = pitchV = 0;
     canvas.setPointerCapture(ev.pointerId);
   });
   canvas.addEventListener('pointermove', (ev) => {
@@ -171,12 +172,18 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
     yawV = dx * 0.009; pitchV = -dy * 0.006;
     lastX = ev.clientX; lastY = ev.clientY; lastTouch = performance.now();
   });
+  // Let go of the model. It spins on only if the pointer was still moving, not if it was held still first.
+  const release = () => {
+    dragging = false;
+    // The press zeroed the speeds, so if there is any speed here, lastTouch is the time of the last move.
+    if (performance.now() - lastTouch > 100) yawV = pitchV = 0;
+  };
   canvas.addEventListener('pointerup', () => {
     if (!dragging) return;
-    dragging = false; lastTouch = performance.now();
+    release(); lastTouch = performance.now();
     if (moved < 6 && o.tap) { o.tap(); setLabel(); }
   });
-  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { if (dragging) release(); });
   canvas.addEventListener('pointerleave', () => { tiltTarget = 0; });
 
   new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; wake(); }).observe(canvas);
