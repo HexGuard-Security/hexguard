@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { DIST, readPage } from './helpers.mjs';
 
 const HEROES = { '/research/': 'glitch', '/about/': 'assemble', '/contact/': 'signal' };
+const CAPTIONS = { glitch: 'FAULT INJECTION', assemble: 'SINCE 2020', signal: 'FOUR WAYS IN' };
 
 for (const [route, scene] of Object.entries(HEROES)) {
   test(`${route} has the ${scene} hero beside its intro, with the logo for visitors without JavaScript`, () => {
@@ -16,6 +17,12 @@ for (const [route, scene] of Object.entries(HEROES)) {
     assert.match(art, /<canvas\b[^>]*class="scene"/);
     assert.match(art, /<img\b[^>]*hexguard-mark-signal/);
     assert.match(intro, /<h1\b/);
+  });
+
+  // This caption stays up without JavaScript and with reduced motion, where drag and tap do nothing.
+  test(`${route} hero caption in the page does not offer drag or tap`, () => {
+    const caption = readPage(route).match(/<p class="coord"[^>]*>([^<]*)<\/p>/)?.[1];
+    assert.equal(caption, CAPTIONS[scene]);
   });
 
   test(`${route} hero script respects reduced motion and pauses when not visible`, () => {

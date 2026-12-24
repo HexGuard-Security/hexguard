@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
+import { startAssemble } from '../src/scripts/assemble.ts';
+import { startGlitch } from '../src/scripts/glitch.ts';
+import { startSignal } from '../src/scripts/signal.ts';
 import { runStage } from '../src/scripts/stage.ts';
 import { startTeardown } from '../src/scripts/teardown.ts';
 
@@ -19,10 +22,11 @@ const HEROES = {
 };
 
 // Starts a hero against stubbed browser objects. Frames only run when the test calls step().
-function mount(t, start, still = false) {
+// The caption is the one the page is built with.
+function mount(t, start, still = false, caption = '') {
   let frames = [], timers = [], picture = [], draws = 0, intersect, visibility;
   let clock = 0, lastTimer = 0; // timer time in milliseconds, moved on by wait(), and the last timer id
-  const listeners = {}, label = { textContent: '' };
+  const listeners = {}, label = { textContent: caption };
   const ctx = new Proxy({}, {
     get: (_, name) => (...args) => {
       if (name === 'clearRect') { draws++; picture = []; }
@@ -37,6 +41,7 @@ function mount(t, start, still = false) {
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 400 }),
     addEventListener(type, fn) { (listeners[type] ??= []).push(fn); },
     setPointerCapture() {},
+    style: {},
   };
   const root = {
     querySelector: (selector) => ({ canvas, '[data-coord]': label })[selector] ?? null,
@@ -86,6 +91,9 @@ function mount(t, start, still = false) {
       clock = until;
     },
     label: () => label.textContent,
+    // The cursor the script sets on the canvas, if any. The stylesheet's is grab.
+    cursor: () => canvas.style.cursor,
+    listening: () => Object.keys(listeners),
     // Runs the queued frames at a timestamp and returns how many of them drew.
     step(now = performance.now()) {
       const queued = frames, before = draws;
@@ -365,3 +373,56 @@ test('home page device still reopens on time when it is dragged while closed', (
   hero.wait(1);
   assert.equal(hero.label(), OPEN);
 });
+
+// The scenes keep their state between mounts, so the normal captions are checked before the
+// still ones, which start with a glitch already landed and the mark already built.
+test('research hero offers drag and tap, and says when a glitch lands', (t) => {
+  t.mock.method(Math, 'random', () => 0); // makes the tapped glitch land
+  const hero = mount(t, startGlitch);
+  assert.equal(hero.label(), 'FAULT INJECTION · DRAG TO ROTATE · TAP TO FIRE');
+  hero.scroll(true);
+  hero.fire('pointerdown', 200, 200);
+  hero.fire('pointerup', 200, 200);
+  for (let i = 0; i < 100; i++) hero.step(START + i * STEP);
+  assert.equal(hero.label(), 'FAULT INJECTION · GLITCH LANDED · TAP TO FIRE');
+  assert.equal(hero.cursor(), undefined);
+});
+
+test('about hero offers drag while it builds, and tap once it is built', (t) => {
+  const hero = mount(t, startAssemble);
+  assert.equal(hero.label(), 'ASSEMBLING · DRAG TO ROTATE');
+  hero.scroll(true);
+  hero.runTimers();
+  for (let i = 0; i < 200; i++) hero.step(START + i * STEP);
+  assert.equal(hero.label(), 'SINCE 2020 · DRAG TO ROTATE · TAP TO SCATTER');
+  assert.equal(hero.cursor(), undefined);
+});
+
+test('contact hero offers drag and tap', (t) => {
+  const hero = mount(t, startSignal);
+  assert.equal(hero.label(), 'FOUR WAYS IN · DRAG TO ROTATE · TAP TO PING');
+  assert.equal(hero.cursor(), undefined);
+});
+
+test('home page hero leaves the grab cursor alone', (t) => {
+  assert.equal(mount(t, startTeardown).cursor(), undefined);
+});
+
+// The captions here match the built pages: heroes.test.mjs checks the inner ones.
+const STILL = {
+  'home page': [startTeardown, '0x00 · HEXGUARD'],
+  research: [startGlitch, 'FAULT INJECTION'],
+  about: [startAssemble, 'SINCE 2020'],
+  contact: [startSignal, 'FOUR WAYS IN'],
+};
+
+for (const [name, [start, caption]] of Object.entries(STILL)) {
+  test(`${name} hero offers no drag or tap with reduced motion`, (t) => {
+    const hero = mount(t, start, true, caption);
+    assert.ok(hero.draws() > 0);
+    assert.doesNotMatch(hero.label(), /DRAG|TAP/);
+    assert.equal(hero.label(), caption);
+    assert.equal(hero.cursor(), 'default');
+    assert.deepEqual(hero.listening(), []);
+  });
+}

@@ -347,7 +347,12 @@ export function startTeardown(root: HTMLElement, still: boolean) {
   root.classList.add('is-live');
   resize();
 
-  if (still) { draw(performance.now()); return; }
+  // Nothing to drag or tap: keep the page's own caption, and don't show the grab cursor.
+  if (still) {
+    canvas.style.cursor = 'default';
+    draw(performance.now());
+    return;
+  }
 
   canvas.addEventListener('pointerdown', (ev) => {
     dragging = true; moved = 0; lastX = ev.clientX; lastY = ev.clientY; lastTouch = performance.now();

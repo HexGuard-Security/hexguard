@@ -4,7 +4,8 @@
 // changes. Every sweep tries a new offset and width, and now and then one lands. Tap to fire
 // a glitch straight away; drag to spin.
 
-import { BONE, MONO, runStage, SIGNAL, STONE, type Pt, type Stage } from './stage';
+// Node runs this file directly in the tests, so the import needs its extension.
+import { BONE, MONO, runStage, SIGNAL, STONE, type Pt, type Stage } from './stage.ts';
 
 const X0 = -70, X1 = 70;
 const STEP = 0.7;

@@ -3,7 +3,8 @@
 // sends a ring across the board, and the hub answers back. Tap to ping every node at once;
 // drag to spin.
 
-import { BONE, MONO, runStage, SIGNAL, STONE, type Stage } from './stage';
+// Node runs this file directly in the tests, so the import needs its extension.
+import { BONE, MONO, runStage, SIGNAL, STONE, type Stage } from './stage.ts';
 
 const NODES = [
   { name: 'PRESS', x: -58, y: -44 },
