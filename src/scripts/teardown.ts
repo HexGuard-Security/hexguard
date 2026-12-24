@@ -370,10 +370,16 @@ export function startTeardown(root: HTMLElement, still: boolean) {
     // The press zeroed the speeds, so if there is any speed here, lastTouch is the time of the last move.
     if (performance.now() - lastTouch > 100) yawV = pitchV = 0;
   };
+  let reopen = 0; // the timer that opens the device again after a tap closes it
   const end = () => {
     if (!dragging) return;
     release(); lastTouch = performance.now();
-    if (moved < 6) { eTarget = eTarget > 0.5 ? 0 : 1; setLabel(); if (eTarget === 0) window.setTimeout(() => { if (eTarget === 0) { eTarget = 1; setLabel(); } }, 1800); }
+    if (moved >= 6) return;
+    eTarget = eTarget > 0.5 ? 0 : 1;
+    setLabel();
+    // Only the latest close decides when the device opens again.
+    window.clearTimeout(reopen);
+    if (eTarget === 0) reopen = window.setTimeout(() => { if (eTarget === 0) { eTarget = 1; setLabel(); } }, 1800);
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', () => { if (dragging) release(); });

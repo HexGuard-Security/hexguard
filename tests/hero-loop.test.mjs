@@ -21,7 +21,8 @@ const HEROES = {
 // Starts a hero against stubbed browser objects. Frames only run when the test calls step().
 function mount(t, start, still = false) {
   let frames = [], timers = [], picture = [], draws = 0, intersect, visibility;
-  const listeners = {};
+  let clock = 0, lastTimer = 0; // timer time in milliseconds, moved on by wait(), and the last timer id
+  const listeners = {}, label = { textContent: '' };
   const ctx = new Proxy({}, {
     get: (_, name) => (...args) => {
       if (name === 'clearRect') { draws++; picture = []; }
@@ -38,11 +39,15 @@ function mount(t, start, still = false) {
     setPointerCapture() {},
   };
   const root = {
-    querySelector: (selector) => (selector === 'canvas' ? canvas : null),
+    querySelector: (selector) => ({ canvas, '[data-coord]': label })[selector] ?? null,
     classList: { add() {} },
   };
   const stubs = {
-    window: { devicePixelRatio: 1, setTimeout: (fn) => timers.push(fn) },
+    window: {
+      devicePixelRatio: 1,
+      setTimeout(fn, delay = 0) { timers.push({ id: ++lastTimer, fn, at: clock + delay }); return lastTimer; },
+      clearTimeout(id) { timers = timers.filter((timer) => timer.id !== id); },
+    },
     document: {
       hidden: false,
       addEventListener: (type, fn) => { if (type === 'visibilitychange') visibility = fn; },
@@ -66,8 +71,21 @@ function mount(t, start, still = false) {
     setHidden: (hidden) => { stubs.document.hidden = hidden; visibility(new Event('visibilitychange')); },
     // Sends the canvas a pointer event.
     fire(type, clientX, clientY) { for (const fn of listeners[type] ?? []) fn({ clientX, clientY, pointerId: 1 }); },
-    // Runs the timers set so far, such as the one that opens the home page device.
-    runTimers() { for (const fn of timers.splice(0)) fn(); },
+    // Runs the timers set so far, such as the one that opens the home page device, without waiting.
+    runTimers() { for (const { fn } of timers.splice(0)) fn(); },
+    // Lets this many milliseconds pass for the timers, and runs the ones that come due, in order.
+    wait(ms) {
+      const until = clock + ms;
+      for (;;) {
+        const next = timers.filter(({ at }) => at <= until).sort((a, b) => a.at - b.at)[0];
+        if (!next) break;
+        timers = timers.filter((timer) => timer !== next);
+        clock = next.at;
+        next.fn();
+      }
+      clock = until;
+    },
+    label: () => label.textContent,
     // Runs the queued frames at a timestamp and returns how many of them drew.
     step(now = performance.now()) {
       const queued = frames, before = draws;
@@ -295,3 +313,55 @@ for (const [name, start] of Object.entries(HEROES)) {
     assert.ok(same(press('pointercancel'), untouched));
   });
 }
+
+const OPEN = 'TEARDOWN · DRAG TO ROTATE · TAP TO CLOSE';
+const CLOSED = 'TEARDOWN · TAP TO OPEN';
+
+// Starts the home page device and lets it open, as it does on page load.
+function openDevice(t) {
+  const hero = mount(t, startTeardown);
+  assert.equal(hero.label(), CLOSED);
+  hero.wait(650);
+  assert.equal(hero.label(), OPEN);
+  const tap = () => { hero.fire('pointerdown', 200, 200); hero.fire('pointerup', 200, 200); };
+  return { ...hero, tap };
+}
+
+test('home page device reopens 1.8 seconds after a tap closes it', (t) => {
+  const hero = openDevice(t);
+  hero.tap();
+  assert.equal(hero.label(), CLOSED);
+  hero.wait(1799);
+  assert.equal(hero.label(), CLOSED);
+  hero.wait(1);
+  assert.equal(hero.label(), OPEN);
+});
+
+test('home page device reopens 1.8 seconds after the latest close, not an earlier one', (t) => {
+  const hero = openDevice(t);
+  hero.tap();
+  hero.wait(500);
+  hero.tap();
+  assert.equal(hero.label(), OPEN);
+  hero.wait(500);
+  hero.tap();
+  assert.equal(hero.label(), CLOSED);
+  // The first close was 1 second ago, so its timer would come due in the middle of this wait.
+  hero.wait(1799);
+  assert.equal(hero.label(), CLOSED);
+  hero.wait(1);
+  assert.equal(hero.label(), OPEN);
+});
+
+test('home page device still reopens on time when it is dragged while closed', (t) => {
+  const hero = openDevice(t);
+  hero.tap();
+  hero.wait(500);
+  hero.fire('pointerdown', 160, 200);
+  hero.fire('pointermove', 200, 200);
+  hero.fire('pointerup', 200, 200);
+  hero.wait(1299);
+  assert.equal(hero.label(), CLOSED);
+  hero.wait(1);
+  assert.equal(hero.label(), OPEN);
+});
