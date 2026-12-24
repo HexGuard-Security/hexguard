@@ -74,8 +74,11 @@ function mount(t, start, still = false, caption = '') {
   return {
     scroll: (isIntersecting) => intersect([{ isIntersecting }]),
     setHidden: (hidden) => { stubs.document.hidden = hidden; visibility(new Event('visibilitychange')); },
-    // Sends the canvas a pointer event.
-    fire(type, clientX, clientY) { for (const fn of listeners[type] ?? []) fn({ clientX, clientY, pointerId: 1 }); },
+    // Sends the canvas a pointer event, from the first finger or the main mouse button unless told otherwise.
+    fire(type, clientX, clientY, options = {}) {
+      const event = { clientX, clientY, isPrimary: true, button: 0, pointerId: 1, ...options };
+      for (const fn of listeners[type] ?? []) fn(event);
+    },
     // Runs the timers set so far, such as the one that opens the home page device, without waiting.
     runTimers() { for (const { fn } of timers.splice(0)) fn(); },
     // Lets this many milliseconds pass for the timers, and runs the ones that come due, in order.
@@ -245,6 +248,7 @@ function handle(start, script) {
     hero.scroll(true);
     hero.runTimers();
     script({
+      fire: hero.fire,
       // Presses, then moves once by this many pixels. Every drag ends mid-canvas, where the
       // model does not lean towards the pointer.
       drag([dx, dy]) {
@@ -319,6 +323,103 @@ for (const [name, start] of Object.entries(HEROES)) {
     const untouched = handle(start, (hand) => hand.frames(60));
     assert.ok(!same(press('pointerup'), untouched));
     assert.ok(same(press('pointercancel'), untouched));
+  });
+
+  const IGNORED = {
+    'the right button': { button: 2 },
+    'the middle button': { button: 1 },
+    'a pointer that is not the primary one': { isPrimary: false, pointerId: 2 },
+  };
+  for (const [what, options] of Object.entries(IGNORED)) {
+    test(`${name} hero ignores a press with ${what}`, () => {
+      // Long enough to show if the press put off the slow drift, which starts after 2.5 seconds.
+      const untouched = handle(start, (hand) => hand.frames(180));
+      for (const type of ['pointerup', 'pointercancel']) {
+        for (const [dx, dy] of [[0, 0], FLICK]) {
+          const pressed = handle(start, (hand) => {
+            hand.frames(60);
+            hand.fire('pointerdown', 200 - dx, 200 - dy, options);
+            hand.fire('pointermove', 200, 200, options);
+            hand.fire(type, 200, 200, options);
+            hand.frames(120);
+          });
+          assert.ok(same(pressed, untouched), `moved by ${dx}, ${dy}, then ${type}`);
+        }
+      }
+
+      // A release that never arrives leaves nothing stuck to the pointer.
+      const swallowed = handle(start, (hand) => {
+        hand.fire('pointerdown', 160, 198, options);
+        hand.fire('pointermove', 200, 200, options);
+        hand.frames(180);
+      });
+      assert.ok(same(swallowed, untouched), 'no release');
+    });
+  }
+
+  // The second one is primary too, as a mouse or pen is when it joins a finger.
+  for (const isPrimary of [false, true]) {
+    const second = { isPrimary, pointerId: 2 };
+    const which = isPrimary ? 'second primary pointer' : 'second finger';
+
+    for (const type of ['pointerup', 'pointercancel']) {
+      test(`${name} hero ignores a ${which} during a drag, ending with ${type}`, () => {
+        const drag = (join) => handle(start, (hand) => {
+          hand.fire('pointerdown', 100, 200);
+          hand.fire('pointermove', 130, 200); // off centre, so the model leans
+          if (join) hand.fire('pointerdown', 300, 260, second);
+          hand.frames(5);
+          if (join) hand.fire('pointermove', 340, 220, second);
+          hand.frames(5);
+          if (join) {
+            hand.fire(type, 340, 220, second);
+            hand.fire('pointerleave', 340, 220, second);
+          }
+          hand.frames(5);
+          hand.fire('pointermove', 160, 201);
+          hand.fire('pointermove', 200, 202);
+          hand.release();
+          hand.frames(60);
+        });
+        assert.ok(same(drag(true), drag(false)));
+      });
+
+      test(`${name} hero leaves the tap to the first pointer when a ${which} ends with ${type}`, () => {
+        const press = (join, letGo) => handle(start, (hand) => {
+          hand.press();
+          if (join) {
+            hand.fire('pointerdown', 300, 260, second);
+            hand.fire(type, 300, 260, second);
+          }
+          hand.frames(30);
+          if (letGo) hand.release();
+          hand.frames(60);
+        });
+        assert.ok(same(press(true, false), press(false, false)), 'no tap while the first is down');
+        assert.ok(same(press(true, true), press(false, true)), 'a tap when the first lifts');
+        assert.ok(!same(press(true, true), press(true, false)));
+      });
+    }
+  }
+
+  test(`${name} hero still drags and taps after an ignored press`, () => {
+    const play = (ignored, act) => handle(start, (hand) => {
+      if (ignored) {
+        hand.fire('pointerdown', 200, 200, { button: 2 });
+        hand.fire('pointerup', 200, 200, { button: 2 });
+      }
+      act(hand);
+      hand.frames(60);
+    });
+    const untouched = play(false, () => {});
+    const acts = {
+      drag: (hand) => { hand.drag(FLICK); hand.release(); },
+      tap: (hand) => { hand.press(); hand.release(); },
+    };
+    for (const [what, act] of Object.entries(acts)) {
+      assert.ok(!same(play(true, act), untouched), `a ${what} works`);
+      assert.ok(same(play(true, act), play(false, act)), `a ${what} is the same as ever`);
+    }
   });
 }
 

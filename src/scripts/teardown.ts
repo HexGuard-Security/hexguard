@@ -77,7 +77,7 @@ export function startTeardown(root: HTMLElement, still: boolean) {
   let yaw = -0.62, pitch = 0.6, yawV = 0, pitchV = 0;
   let tiltX = 0, tiltTarget = 0;
   let e = still ? 1 : 0, eV = 0, eTarget = still ? 1 : 0;
-  let dragging = false, moved = 0, lastX = 0, lastY = 0, lastTouch = performance.now();
+  let dragging = false, dragId = 0, moved = 0, lastX = 0, lastY = 0, lastTouch = performance.now();
   let onScreen = true, raf = 0, t0 = performance.now();
   const clock = stepClock();
   const pulses = TRACES.flatMap((path, i) => [0, 0.5].map((o) => ({ path, t: (o + i * 0.13) % 1, v: 0.0016 + ((i * 37) % 10) * 0.00025 })));
@@ -354,12 +354,17 @@ export function startTeardown(root: HTMLElement, still: boolean) {
     return;
   }
 
+  // One pointer at a time holds the model: the first finger, or the mouse with its main button.
+  // Until it lets go, every other pointer is ignored.
+  const ignored = (ev: PointerEvent) => dragging && ev.pointerId !== dragId;
   canvas.addEventListener('pointerdown', (ev) => {
-    dragging = true; moved = 0; lastX = ev.clientX; lastY = ev.clientY; lastTouch = performance.now();
+    if (dragging || !ev.isPrimary || ev.button !== 0) return;
+    dragging = true; dragId = ev.pointerId; moved = 0; lastX = ev.clientX; lastY = ev.clientY; lastTouch = performance.now();
     yawV = pitchV = 0;
     canvas.setPointerCapture(ev.pointerId);
   });
   canvas.addEventListener('pointermove', (ev) => {
+    if (ignored(ev)) return;
     const r = canvas.getBoundingClientRect();
     tiltTarget = ((ev.clientX - r.left) / r.width - 0.5) * 0.25;
     if (!dragging) return;
@@ -376,8 +381,8 @@ export function startTeardown(root: HTMLElement, still: boolean) {
     if (performance.now() - lastTouch > 100) yawV = pitchV = 0;
   };
   let reopen = 0; // the timer that opens the device again after a tap closes it
-  const end = () => {
-    if (!dragging) return;
+  const end = (ev: PointerEvent) => {
+    if (!dragging || ignored(ev)) return;
     release(); lastTouch = performance.now();
     if (moved >= 6) return;
     eTarget = eTarget > 0.5 ? 0 : 1;
@@ -387,8 +392,8 @@ export function startTeardown(root: HTMLElement, still: boolean) {
     if (eTarget === 0) reopen = window.setTimeout(() => { if (eTarget === 0) { eTarget = 1; setLabel(); } }, 1800);
   };
   canvas.addEventListener('pointerup', end);
-  canvas.addEventListener('pointercancel', () => { if (dragging) release(); });
-  canvas.addEventListener('pointerleave', () => { tiltTarget = 0; });
+  canvas.addEventListener('pointercancel', (ev) => { if (dragging && !ignored(ev)) release(); });
+  canvas.addEventListener('pointerleave', (ev) => { if (!ignored(ev)) tiltTarget = 0; });
 
   new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; wake(); }).observe(canvas);
   document.addEventListener('visibilitychange', wake);
