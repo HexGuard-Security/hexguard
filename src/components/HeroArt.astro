@@ -3,7 +3,8 @@
 // page teardown. Research shows a fault-injection capture (src/scripts/glitch.ts), About the
 // mark assembling from blocks (assemble.ts), Contact four routes into a hub (signal.ts).
 // Without JavaScript the plain HexGuard mark shows instead; with reduced motion the scene is
-// drawn once and never animates.
+// drawn once and never animates. Both keep the `coord` caption, so it must not offer drag or
+// tap; the scene's script adds those when they work.
 import mark from '../assets/brand/hexguard-mark-signal.svg';
 
 interface Props {

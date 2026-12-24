@@ -151,8 +151,9 @@ export function runStage(root: HTMLElement, still: boolean, o: SceneOptions) {
   root.classList.add('is-live');
   resize();
 
+  // Nothing to drag or tap: keep the page's own caption, and don't show the grab cursor.
   if (still) {
-    setLabel();
+    canvas.style.cursor = 'default';
     render(performance.now());
     return;
   }

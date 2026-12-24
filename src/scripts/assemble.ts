@@ -3,7 +3,8 @@
 // pieces making something you can understand. A light scan runs across the finished mark.
 // Tap to scatter it and watch it rebuild; drag to spin.
 
-import { BONE, MONO, runStage, SIGNAL, STONE, type Pt, type Stage } from './stage';
+// Node runs this file directly in the tests, so the import needs its extension.
+import { BONE, MONO, runStage, SIGNAL, STONE, type Pt, type Stage } from './stage.ts';
 
 // The mark's outline, from hexguard-mark-signal.svg (a 100-wide box).
 const MARK: [number, number][] = [[4, 50], [27, 10.2], [41, 10.2], [41, 44], [59, 44], [59, 10.2], [73, 10.2], [96, 50], [73, 89.8], [59, 89.8], [59, 56], [41, 56], [41, 89.8], [27, 89.8]];
