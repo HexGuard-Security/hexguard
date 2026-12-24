@@ -351,6 +351,7 @@ export function startTeardown(root: HTMLElement, still: boolean) {
 
   canvas.addEventListener('pointerdown', (ev) => {
     dragging = true; moved = 0; lastX = ev.clientX; lastY = ev.clientY; lastTouch = performance.now();
+    yawV = pitchV = 0;
     canvas.setPointerCapture(ev.pointerId);
   });
   canvas.addEventListener('pointermove', (ev) => {
@@ -363,13 +364,19 @@ export function startTeardown(root: HTMLElement, still: boolean) {
     yawV = dx * 0.009; pitchV = -dy * 0.006;
     lastX = ev.clientX; lastY = ev.clientY; lastTouch = performance.now();
   });
+  // Let go of the model. It spins on only if the pointer was still moving, not if it was held still first.
+  const release = () => {
+    dragging = false;
+    // The press zeroed the speeds, so if there is any speed here, lastTouch is the time of the last move.
+    if (performance.now() - lastTouch > 100) yawV = pitchV = 0;
+  };
   const end = () => {
     if (!dragging) return;
-    dragging = false; lastTouch = performance.now();
+    release(); lastTouch = performance.now();
     if (moved < 6) { eTarget = eTarget > 0.5 ? 0 : 1; setLabel(); if (eTarget === 0) window.setTimeout(() => { if (eTarget === 0) { eTarget = 1; setLabel(); } }, 1800); }
   };
   canvas.addEventListener('pointerup', end);
-  canvas.addEventListener('pointercancel', () => { dragging = false; });
+  canvas.addEventListener('pointercancel', () => { if (dragging) release(); });
   canvas.addEventListener('pointerleave', () => { tiltTarget = 0; });
 
   new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; wake(); }).observe(canvas);
