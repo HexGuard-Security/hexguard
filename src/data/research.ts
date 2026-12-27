@@ -1,6 +1,7 @@
 // Detail for the Research page. SHURIKEN and the practice targets mirror hwdojo.com/arsenal
 // (copy from the HWDOJO message catalogue, images from its public/images/arsenal); the open-source
-// projects come from their GitHub READMEs. Update by hand when those change.
+// projects come from their GitHub READMEs. Update by hand when those change, but keep the captions
+// that say which SHURIKEN pictures are 3D renders and which screen shows sample data.
 
 const IMG = '/images/research';
 
@@ -27,10 +28,11 @@ export const SHURIKEN = {
     ['Board', '4-layer PCB'],
     ['Radios', 'Four, plus infrared'],
   ] as const,
-  hero: render('shuriken-mk1', 960, 1099, 'A 3D render of the front of SHURIKEN Mk.I at an angle: a black card with an SMA antenna connector, a LoRa module, buttons, a joystick and an ESP32-S3 module.'),
+  hero: render('shuriken-mk1', 960, 1099, 'A 3D render of the front of SHURIKEN Mk.I at an angle: a black card with an SMA antenna connector, a LoRa module, buttons, a joystick and an ESP32-S3 module.', '3D render'),
+  renderNote: 'A render is made from the design file and is not a photograph of a working board.',
   gallery: [
-    render('shuriken-mk1-front', 960, 1703, 'A 3D render of the front of the board, seen straight on.', 'Front'),
-    render('shuriken-mk1-back', 960, 1693, 'A 3D render of the back of the board, with the microSD slot, the nRF24 radio module, the buzzer and the vibration motor.', 'Back'),
+    render('shuriken-mk1-front', 960, 1703, 'A 3D render of the front of the board, seen straight on.', 'Front · 3D render'),
+    render('shuriken-mk1-back', 960, 1693, 'A 3D render of the back of the board, with the microSD slot, the nRF24 radio module, the buzzer and the vibration motor.', 'Back · 3D render'),
     render('shuriken-mk1-layout', 960, 1666, 'The PCB layout, showing the copper on every layer and the NFC coil etched along the bottom edge.', 'PCB layout'),
   ],
   features: [
@@ -52,7 +54,7 @@ export const SHURIKEN = {
     'The interface is built before the hardware arrives, in a desktop emulator that runs the same app code as the board. These screens come from the real firmware, fed with mock data. Transmit is locked again at every boot.',
   screens: [
     ['home', 'Home: a grid of apps', 'The home screen: a status bar with 72 % charge, and a grid of apps for Sub-GHz, LoRa, NFC, 2.4 GHz, Infrared, Files, GPIO, Wi-Fi and Settings.'],
-    ['subghz', 'Sub-GHz: a live spectrum', 'The Sub-GHz app showing a live spectrum around 433 MHz, with a peak at 433.45 MHz and −48 dBm.'],
+    ['subghz', 'Sub-GHz: a preview with sample data', 'A preview of the Sub-GHz app with sample data: a spectrum around 433 MHz, with a peak at 433.45 MHz and −48 dBm.'],
     ['gpio', 'GPIO tools', 'The GPIO app: header pins H1 to H4 set as inputs or outputs, the 5 V pad switch, and an I²C bus scan.'],
     ['files', 'Files on the microSD', 'The Files app listing Sub-GHz captures in /shuriken/subghz on the microSD card.'],
     ['settings', 'Settings', 'The Settings app: transmit unlock, backlight, LED brightness and radio region, set to IN865.'],

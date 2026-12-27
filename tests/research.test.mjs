@@ -46,6 +46,23 @@ test('research shows SHURIKEN renders, the board table and the firmware screens'
   assert.ok(html.includes('href="https://github.com/seedon198/Shuriken-MKI"'));
 });
 
+test('SHURIKEN pictures are visibly labelled as renders, and the layout as a layout', () => {
+  const figures = [...main().matchAll(/<figure\b[\s\S]*?<\/figure>/g)].map((m) => m[0]);
+  const captionOf = (file) => figures.find((f) => f.includes(`src="/images/research/${file}"`))?.match(/<figcaption[^>]*>([^<]*)</)?.[1].trim();
+  assert.equal(captionOf('shuriken-mk1-960.webp'), '3D render');
+  assert.equal(captionOf('shuriken-mk1-front-960.webp'), 'Front · 3D render');
+  assert.equal(captionOf('shuriken-mk1-back-960.webp'), 'Back · 3D render');
+  assert.equal(captionOf('shuriken-mk1-layout-960.webp'), 'PCB layout');
+  assert.match(main(), /<span class="render-note"[^>]*>A render is made from the design file and is not a photograph of a working board\.<\/span>/);
+});
+
+test('the Sub-GHz screen is a preview with sample data in its caption and alt text', () => {
+  const figure = main().match(/<figure\b[^>]*>\s*<img[^>]*shuriken-ui-subghz\.png[\s\S]*?<\/figure>/)?.[0] ?? '';
+  assert.match(figure, /<figcaption[^>]*>Sub-GHz: a preview with sample data<\/figcaption>/);
+  assert.match(figure, /\salt="A preview of the Sub-GHz app with sample data:/);
+  assert.doesNotMatch(page(), /live spectrum/i);
+});
+
 test('research shows the SHURIKEN build, 3 of 11 steps done', () => {
   const html = page();
   assert.equal(html.match(/data-step=/g)?.length, 11);
