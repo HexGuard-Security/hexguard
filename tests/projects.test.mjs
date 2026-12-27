@@ -145,7 +145,12 @@ test('ExoSeeker has its own social preview and other pages keep theirs', () => {
   const png = readFileSync(join(DIST, previews['/research/exoseeker/']));
   assert.equal(png.toString('latin1', 1, 4), 'PNG');
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 640]); // width and height in the PNG header
-  assert.match(meta('/research/exoseeker/', 'og:image:alt') ?? '', /ExoSeeker/);
-  // og.png has no description yet, so the tag must be left out rather than empty.
-  assert.equal(meta('/', 'og:image:alt'), undefined);
+  const descriptions = { '/research/exoseeker/': /^ExoSeeker.*planet crossing its star/, '/research/orbit/': /^Orbit.*satellite.*Earth/ };
+  for (const [route, pattern] of Object.entries(descriptions)) {
+    const alt = meta(route, 'og:image:alt');
+    assert.match(alt ?? '', pattern, `${route} og:image:alt`);
+    assert.equal(meta(route, 'twitter:image:alt'), alt, `${route} twitter:image:alt`);
+  }
+  // og.png has no description yet, so the tags must be left out rather than empty.
+  assert.doesNotMatch(readPage('/'), /(?:og|twitter):image:alt/);
 });
