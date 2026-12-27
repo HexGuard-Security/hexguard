@@ -39,6 +39,7 @@ const ext = { target: '_blank', rel: 'noopener' };
     <div class="sh-hero">
       <figure class="sh-render">
         <img src={SHURIKEN.hero.src} srcset={SHURIKEN.hero.srcset} sizes="(max-width: 899px) 90vw, 40vw" width={SHURIKEN.hero.width} height={SHURIKEN.hero.height} alt={SHURIKEN.hero.alt} />
+        <figcaption>{SHURIKEN.hero.caption} <span class="render-note">{SHURIKEN.renderNote}</span></figcaption>
       </figure>
       <div class="sh-copy">
         <p class="big">{shuriken.tagline}</p>
@@ -213,6 +214,7 @@ const ext = { target: '_blank', rel: 'noopener' };
 
   .sh-hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
   .sh-render img { width: 100%; max-width: 30rem; margin-inline: auto; background: none; }
+  .sh-render figcaption { max-width: 30rem; margin-inline: auto; }
   .big { margin: 0 0 1rem; font-size: clamp(1.25rem, 2.4vw, 1.625rem); line-height: 1.45; }
   .bands { margin: 0 0 1.25rem; font-size: 0.8125rem; letter-spacing: 0.12em; color: var(--hg-signal); }
   .facts { margin: 1.75rem 0; border-top: 1px solid var(--hg-stone-dark); }
@@ -224,6 +226,7 @@ const ext = { target: '_blank', rel: 'noopener' };
   .gallery { list-style: none; padding: 0; margin: clamp(3rem, 6vw, 4.5rem) 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
   .gallery img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; border: 1px solid var(--hg-stone-dark); }
   figcaption { margin-top: 0.6rem; font-size: 0.75rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hg-stone-light); }
+  .render-note { display: block; margin-top: 0.4rem; font-size: 0.8125rem; letter-spacing: normal; text-transform: none; }
 
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 2rem; padding: 2.5rem 0; border-top: 1px solid var(--hg-stone-dark); }
   .sub { margin: 0.3rem 0 0; font-size: 0.75rem; color: var(--hg-stone-light); }
