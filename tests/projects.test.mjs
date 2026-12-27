@@ -131,3 +131,21 @@ test('Orbit explains overlap, cloud coverage, scene selection and local access',
   assert.ok(existsSync(join(DIST, 'images/research/orbit-social.png')));
   assert.doesNotMatch(html, /seedon198\.github\.io|Aral Sea/i);
 });
+
+test('ExoSeeker has its own social preview and other pages keep theirs', () => {
+  const meta = (route, name) => readPage(route).match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
+  const previews = {
+    '/research/exoseeker/': '/images/research/exoseeker-social.png',
+    '/research/orbit/': '/images/research/orbit-social.png',
+    '/': '/og.png',
+  };
+  for (const [route, image] of Object.entries(previews)) {
+    for (const name of ['og:image', 'twitter:image']) assert.equal(meta(route, name), `https://hexguard.net${image}`, `${route} ${name}`);
+  }
+  const png = readFileSync(join(DIST, previews['/research/exoseeker/']));
+  assert.equal(png.toString('latin1', 1, 4), 'PNG');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 640]); // width and height in the PNG header
+  assert.match(meta('/research/exoseeker/', 'og:image:alt') ?? '', /ExoSeeker/);
+  // og.png has no description yet, so the tag must be left out rather than empty.
+  assert.equal(meta('/', 'og:image:alt'), undefined);
+});
