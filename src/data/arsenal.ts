@@ -10,6 +10,7 @@ export interface Tool {
   facts: string[]; // at most 3
   status: ToolStatus;
   progress?: string;
+  testing?: string; // shown on the home page; keep in step with SHURIKEN.status in research.ts
   href: string;
   featured?: boolean;
 }
@@ -21,6 +22,7 @@ export const TOOLS: Tool[] = [
     facts: ['ESP32-S3, 8 MB flash', 'Sub-GHz · LoRa · NFC · 2.4 GHz · IR', '54 × 85.6 mm, 4-layer board'],
     status: 'In development',
     progress: '3 of 11 steps',
+    testing: 'It has not been tested on real hardware yet.',
     href: 'https://hwdojo.com/arsenal/shuriken-mk1',
     featured: true,
   },

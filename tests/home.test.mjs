@@ -32,6 +32,20 @@ test('home features SHURIKEN with its progress', () => {
   assert.ok(html.includes('3 of 11'));
 });
 
+test('HWDOJO block says the Lab boards are simulated', () => {
+  const pitch = home().match(/<p class="pitch"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
+  assert.match(pitch, /boards in our Labs are simulated/);
+  assert.match(pitch, /learn by taking it apart/);
+  assert.doesNotMatch(home(), /Open a real board/);
+});
+
+test('SHURIKEN card says it is untested on real hardware, as the Research page does', () => {
+  const card = home().match(/<article class="featured"[\s\S]*?<\/article>/)?.[0] ?? '';
+  assert.match(card, /SHURIKEN Mk\.I/);
+  assert.match(card, /It has not been tested on real hardware yet\./);
+  assert.match(readPage('/research/'), /Nothing has been tested on real hardware yet/);
+});
+
 test('home links to research, about and hwdojo.com', () => {
   const html = home();
   assert.ok(html.includes('href="/research/"'));
