@@ -7,21 +7,12 @@ import { SECTIONS } from '../../data/starter-pack';
 import '../../styles/project.css';
 
 const REPO = 'https://github.com/seedon198/Hardware-Hacking-Starter-Pack';
-const SITE = 'https://hw101.me/Hardware-Hacking-Starter-Pack/';
 const ext = { target: '_blank', rel: 'noopener' };
 
 const AUDIENCE = [
   ['Security people moving into hardware', 'Software and network security skills carry over. The guide fills in the electronics and the physical side.'],
   ['Electronics people curious about security', 'Engineers and makers who want to see their boards the way an attacker would, and build them better.'],
   ['Students', 'A route from first principles to advanced topics, for anyone aiming at a career in security research.'],
-] as const;
-
-const FEATURES = [
-  ['Progress tracking', 'Mark chapters as done and see how far through the guide you are.'],
-  ['Difficulty filters', 'Show only beginner, intermediate or advanced chapters.'],
-  ['Bookmarks', 'Save the chapters to come back to.'],
-  ['Search', 'Full-text search across every chapter.'],
-  ['Learning paths', 'Curated routes through the chapters, for beginners, electronics engineers and software security people.'],
 ] as const;
 
 const NUMBERS = [
@@ -32,18 +23,17 @@ const NUMBERS = [
 
 const BLOB = `${REPO}/blob/main`;
 ---
-<Base title="Hardware Hacking Starter Pack" description="A free, open-source guide to hardware security: 9 sections and 57 chapters, from basic electronics to side-channel attacks. Read it on GitHub or in the interactive version on hw101.me.">
+<Base title="Hardware Hacking Starter Pack" description="A free, open-source guide to hardware security: 9 sections and 57 chapters, from basic electronics to side-channel attacks. Read it on GitHub.">
   <ProjectIntro
     name="Hardware Hacking Starter Pack"
     tagline="A free guide to hardware security, from basic electronics to advanced attacks and defences. Nine sections, 57 chapters, beginner to advanced."
     facts={[
       ['Kind', 'Guide'],
-      ['Format', 'Markdown, plus an interactive web version'],
+      ['Format', 'Markdown'],
       ['Licence', 'MIT'],
       ['Size', '9 sections · 57 chapters · about 220,000 words'],
     ]}
     repo={REPO}
-    links={[{ label: 'hw101.me', href: SITE }]}
   />
 
   <section class="section wrap" aria-labelledby="who-heading">
@@ -90,28 +80,10 @@ const BLOB = `${REPO}/blob/main`;
     </ol>
   </section>
 
-  <section class="section wrap" aria-labelledby="web-heading">
-    <div class="section-head">
-      <h2 id="web-heading" class="hg-display">The interactive version</h2>
-      <p class="hg-label">04 — hw101.me</p>
-    </div>
-    <div class="prose">
-      <p>The same content is also a web app at <a href={SITE} {...ext}>hw101.me</a>. The Markdown in the repository stays the canonical source. The web version adds tools for working through it.</p>
-    </div>
-    <ul class="rows">
-      {FEATURES.map(([name, text]) => (
-        <li>
-          <p class="row-name">{name}</p>
-          <p>{text}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-
   <section class="section wrap" aria-labelledby="numbers-heading">
     <div class="section-head">
       <h2 id="numbers-heading" class="hg-display">By the numbers</h2>
-      <p class="hg-label">05 — The size of it</p>
+      <p class="hg-label">04 — The size of it</p>
     </div>
     <ul class="numbers">
       {NUMBERS.map(([n, label]) => (
@@ -123,7 +95,7 @@ const BLOB = `${REPO}/blob/main`;
   <section class="section wrap" aria-labelledby="contribute-heading">
     <div class="section-head">
       <h2 id="contribute-heading" class="hg-display">Contribute</h2>
-      <p class="hg-label">06 — Open source, MIT</p>
+      <p class="hg-label">05 — Open source, MIT</p>
     </div>
     <div class="prose">
       <p>The guide is open source under the MIT licence. Corrections, suggestions and new content are welcome.</p>

@@ -12,7 +12,7 @@ The four projects, all MIT licensed, all on Adlin Seedon D'Souza's GitHub accoun
 |---|---|---|
 | Farsight | `seedon198/Farsight` | Python recon and threat-intelligence framework, v2.0.0, on PyPI as `farsight-recon`, docs at farsight.click |
 | Magnetite | `seedon198/magnetite` | Capability-based x86-64 microkernel in Rust, v0.5.0, pre-alpha |
-| Hardware Hacking Starter Pack | `seedon198/Hardware-Hacking-Starter-Pack` | A free guide: 9 sections, 57 chapters, about 220,000 words; interactive version on hw101.me |
+| Hardware Hacking Starter Pack | `seedon198/Hardware-Hacking-Starter-Pack` | A free guide: 9 sections, 57 chapters, about 220,000 words |
 | DroneSec Resources | `seedon198/DroneSec-Resources` | One long README: a drone and UAV security reading list with a learning path |
 
 ## Goals
@@ -24,7 +24,7 @@ The four projects, all MIT licensed, all on Adlin Seedon D'Souza's GitHub accoun
 
 ## Non-goals
 
-- Copying whole documentation sets. Farsight's docs live at farsight.click, the Starter Pack's chapters on GitHub and hw101.me, Magnetite's ADRs and architecture docs in its repo. The pages summarise and link to them.
+- Copying whole documentation sets. Farsight's docs live at farsight.click, the Starter Pack's chapters on GitHub, Magnetite's ADRs and architecture docs in its repo. The pages summarise and link to them.
 - Moving the repos into the HexGuard-Security organisation.
 - Automatic syncing from GitHub. The pages are written by hand, like `src/data/arsenal.ts`.
 - A canvas hero on these pages (see [Design decisions](#design-decisions)).
@@ -47,7 +47,7 @@ All four share the site layout (`Base.astro`) and an intro in the inner-page sty
 
 **Common facts and links** (a small shared component, used by all four):
 - Facts: kind (tool, kernel, guide, reading list), language or format, licence (MIT), latest release or status, maintainer (Adlin Seedon D'Souza, linked to `/team/adlin-seedon-dsouza/`).
-- Links: the GitHub repo, plus the project's own site where it has one (farsight.click/docs, PyPI, hw101.me).
+- Links: the GitHub repo, plus the project's own site where it has one (farsight.click/docs, PyPI).
 - A "Back to Research" link to `/research/#open-source`.
 
 ### Farsight (`/research/farsight/`)
@@ -77,9 +77,8 @@ All four share the site layout (`Base.astro`) and an intro in the inner-page sty
 
 1. **What it is and who it's for:** security people moving into hardware, electronics people curious about security, and students. Beginner to advanced. Free.
 2. **What's inside:** the nine sections, each with its chapters listed by title (from `sections/`), and the difficulty level from the README's content table. Each chapter links to its Markdown file on GitHub.
-3. **The interactive version:** what hw101.me adds (progress tracking, difficulty filters, bookmarks, search, learning paths), with a link.
-4. **By the numbers:** 9 sections, 57 chapters, about 220,000 words.
-5. **Contribute:** it's open source under MIT; how to suggest changes on GitHub.
+3. **By the numbers:** 9 sections, 57 chapters, about 220,000 words.
+4. **Contribute:** it's open source under MIT; how to suggest changes on GitHub.
 
 ### DroneSec Resources (`/research/dronesec-resources/`)
 

@@ -80,7 +80,21 @@ test('starter pack page lists all nine sections and 57 chapters', () => {
   const chapters = html.match(/href="https:\/\/github\.com\/seedon198\/Hardware-Hacking-Starter-Pack\/blob\/main\/sections\/[^"]+\.md"/g) ?? [];
   assert.equal(chapters.length, 57);
   for (const s of ['Foundations', 'Firmware', 'Reverse engineering', 'Embedded security', '220,000', 'Beginner']) assert.ok(html.includes(s), s);
-  assert.ok(html.includes('href="https://hw101.me/Hardware-Hacking-Starter-Pack/"'));
+});
+
+test('the starter pack is read on GitHub, with no interactive version offered', () => {
+  const html = decode(readPage('/research/hardware-hacking-starter-pack/'));
+  const card = decode(readPage('/research/')).match(/<article\b[^>]*>(?:(?!<\/article>)[\s\S])*?Hardware Hacking Starter Pack[\s\S]*?<\/article>/)?.[0] ?? '';
+  assert.match(card, /Free to read/);
+  for (const [where, text] of [['page', html], ['card', card]]) {
+    assert.doesNotMatch(text, /hw101\.me\/Hardware-Hacking-Starter-Pack/i, where);
+    assert.doesNotMatch(text, /interactive|progress tracking|bookmark/i, where);
+    // The first button is the guide on GitHub, and no other site is offered beside it.
+    const buttons = [...text.matchAll(/<a class="text-link" href="(https:[^"]+)"/g)].map(([, href]) => href);
+    assert.deepEqual(buttons, ['https://github.com/seedon198/Hardware-Hacking-Starter-Pack'], where);
+  }
+  const labels = [...html.matchAll(/<p class="hg-label"[^>]*>(\d{2}) — /g)].map(([, n]) => n);
+  assert.deepEqual(labels, ['01', '02', '03', '04', '05']);
 });
 
 test('dronesec page covers the learning path, topics and the legal note', () => {

@@ -135,10 +135,8 @@ export const OPEN_SOURCE: OpenProject[] = [
     tagline: 'A free guide to hardware security, from first principles to advanced techniques.',
     points: [
       'Nine sections: foundations, wired and wireless protocols, firmware, attack methods, reverse engineering, embedded security and more',
-      'An interactive version with progress tracking, filters and bookmarks',
     ],
-    status: 'Free to read · interactive version on hw101.me',
-    extra: { label: 'hw101.me', href: 'https://hw101.me/Hardware-Hacking-Starter-Pack/' },
+    status: 'Free to read',
   },
   {
     name: 'DroneSec Resources',
