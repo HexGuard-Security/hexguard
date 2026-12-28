@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { TOOLS } from '../src/data/arsenal.ts';
 import { readPage } from './helpers.mjs';
 
 const page = () => readPage('/research/');
@@ -20,6 +21,27 @@ test('research links SHURIKEN to its hwdojo page and points to the full arsenal'
   const html = page();
   assert.ok(html.includes('href="https://hwdojo.com/arsenal/shuriken-mk1"'));
   assert.ok(html.includes('hwdojo.com/arsenal'));
+});
+
+test('each drawing-board card links to the tools section on hwdojo', () => {
+  const cards = [...page().matchAll(/<article class="tool"[\s\S]*?<\/article>/g)].map((m) => m[0]);
+  for (const name of ['Fault-injection glitcher', 'Dojo Probe']) {
+    const card = cards.find((c) => c.match(/<h3[^>]*>([^<]*)</)?.[1] === name) ?? '';
+    const links = [...card.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => m[1]);
+    assert.deepEqual(links, ['https://hwdojo.com/arsenal#tools'], name);
+  }
+});
+
+// The page does not show this link today, so check the data.
+test('the practice targets entry points to the targets section on hwdojo', () => {
+  assert.equal(TOOLS.find((t) => t.name === 'Practice targets')?.href, 'https://hwdojo.com/arsenal#targets');
+});
+
+test('the SHURIKEN and general arsenal links have no section address', () => {
+  assert.equal(TOOLS.find((t) => t.name === 'SHURIKEN Mk.I')?.href, 'https://hwdojo.com/arsenal/shuriken-mk1');
+  const hrefOf = (text) => [...page().matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>([^<]*)</g)].find((m) => m[2].startsWith(text))?.[1];
+  assert.equal(hrefOf('Full build log on hwdojo.com'), 'https://hwdojo.com/arsenal/shuriken-mk1');
+  assert.equal(hrefOf('All tools on hwdojo.com/arsenal'), 'https://hwdojo.com/arsenal');
 });
 
 test('research has exactly one h1', () => {
