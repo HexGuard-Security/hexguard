@@ -1,5 +1,6 @@
 // Source of truth: https://hwdojo.com/arsenal. Update these entries when that page changes.
 // Keep each entry short: full specs live on hwdojo.com.
+// The #tools and #targets links depend on the sections with those ids on that page. If an id goes, the link opens the top of the page.
 
 export type ToolStatus = 'In development' | 'On the drawing board' | 'In planning';
 
@@ -28,20 +29,20 @@ export const TOOLS: Tool[] = [
     tagline: 'A standalone voltage glitcher you drive from your browser over its own Wi-Fi.',
     facts: ['No screen: rows of LEDs show its state', 'Pairs with the glitch target board'],
     status: 'On the drawing board',
-    href: 'https://hwdojo.com/arsenal',
+    href: 'https://hwdojo.com/arsenal#tools',
   },
   {
     name: 'Dojo Probe',
     tagline: 'One USB probe for the wired Paths.',
     facts: ['UART console at 1.8, 3.3 or 5 V', 'SWD, SPI and I²C', 'Pins labelled like the tools on the Bench'],
     status: 'On the drawing board',
-    href: 'https://hwdojo.com/arsenal',
+    href: 'https://hwdojo.com/arsenal#tools',
   },
   {
     name: 'Practice targets',
     tagline: 'Physical versions of all eleven boards are still in planning.',
     facts: ['Nine virtual boards are available in HWDOJO Labs today.', 'Two boards have no Labs yet.'],
     status: 'In planning',
-    href: 'https://hwdojo.com/arsenal',
+    href: 'https://hwdojo.com/arsenal#targets',
   },
 ];
