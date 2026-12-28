@@ -39,6 +39,7 @@ const featured = TOOLS.find((t) => t.featured)!;
         <p class="status">{featured.status} · {featured.progress}</p>
         <h2 id="research-heading" class="hg-display">{featured.name}</h2>
         <p class="tagline">{featured.tagline}</p>
+        {featured.testing && <p class="testing">{featured.testing}</p>}
       </div>
       <ul class="facts">{featured.facts.map((f) => <li>{f}</li>)}</ul>
       <a class="text-link follow" href={featured.href} target="_blank" rel="noopener">Follow the build on hwdojo.com ↗</a>
@@ -91,6 +92,7 @@ const featured = TOOLS.find((t) => t.featured)!;
   }
   .featured h2 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 0.95; }
   .tagline { margin: 1rem 0 0; max-width: 30rem; }
+  .testing { margin: 0.75rem 0 0; max-width: 30rem; font-size: 0.875rem; color: var(--hg-stone-light); }
   .facts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hg-stone-dark); }
   .facts li { padding: 0.7rem 0; border-bottom: 1px solid var(--hg-stone-dark); font-size: 0.875rem; color: var(--hg-stone-light); }
   .follow { grid-column: 1 / -1; justify-self: start; }
