@@ -26,6 +26,12 @@ test('HWDOJO block shows the stats and CHH', () => {
   for (const s of ['20', '107', 'Paths', 'Lessons', 'Labs', 'Certified Hardware Hacker']) assert.ok(html.includes(s), s);
 });
 
+test('HWDOJO block says the CHH exam is separate from the Paths', () => {
+  const point = home().match(/<h3[^>]*>Certified Hardware Hacker<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
+  assert.match(point, /certification exam is separate/);
+  assert.doesNotMatch(home(), /counts towards CHH/);
+});
+
 test('home features SHURIKEN with its progress', () => {
   const html = home();
   assert.ok(html.includes('SHURIKEN Mk.I'));
