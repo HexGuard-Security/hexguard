@@ -15,6 +15,18 @@ export const spell = (address: string) => address.replace('@', ' [at] ');
 
 export const HWDOJO_URL = 'https://hwdojo.com';
 
+/** The social preview for pages without their own. If og.png changes, update alt to match. */
+export const DEFAULT_SOCIAL_IMAGE = {
+  src: '/og.png',
+  alt: 'HexGuard Security: Hardware, Firmware, Product Security. An orange hexagonal H mark beside the company name on a dark background.',
+} as const;
+
+/** A page's social preview. Only the default image gets the default description. */
+export const socialPreview = (src: string = DEFAULT_SOCIAL_IMAGE.src, alt?: string) => ({
+  src,
+  alt: alt || (src === DEFAULT_SOCIAL_IMAGE.src ? DEFAULT_SOCIAL_IMAGE.alt : undefined),
+});
+
 export type Social = { name: 'X' | 'LinkedIn' | 'GitHub' | 'Facebook' | 'Instagram' | 'YouTube'; href: string };
 
 export const SOCIALS: Social[] = [

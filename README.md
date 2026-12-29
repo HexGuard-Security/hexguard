@@ -18,7 +18,7 @@ The site is static [Astro](https://astro.build): pages in `src/pages`, shared la
 
 | File | What it holds |
 |---|---|
-| `src/data/site.ts` | Legal name, CIN, address, contact emails, social links |
+| `src/data/site.ts` | Legal name, CIN, address, contact emails, social links, default social image and its description |
 | `src/data/arsenal.ts` | Research tools. **Mirrors [hwdojo.com/arsenal](https://hwdojo.com/arsenal)**: update it when that page changes. |
 | `src/data/events.ts` | Start time of Black Hat Asia 2027, for the "Upcoming" tags on Contact, Farsight and Adlin's page. The home page keeps its own copy in `src/components/Talks.astro`; a test checks they match. |
 | `src/data/team.ts` | Team members, alphabetical by first name |

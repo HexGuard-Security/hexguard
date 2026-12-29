@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { DIST, readPage } from './helpers.mjs';
+import { DEFAULT_SOCIAL_IMAGE, socialPreview } from '../src/data/site.ts';
+import { DIST, allHtmlFiles, readPage } from './helpers.mjs';
 
 const decode = (html) => html.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&amp;/g, '&');
 
@@ -165,6 +166,26 @@ test('ExoSeeker has its own social preview and other pages keep theirs', () => {
     assert.match(alt ?? '', pattern, `${route} og:image:alt`);
     assert.equal(meta(route, 'twitter:image:alt'), alt, `${route} twitter:image:alt`);
   }
-  // og.png has no description yet, so the tags must be left out rather than empty.
-  assert.doesNotMatch(readPage('/'), /(?:og|twitter):image:alt/);
+});
+
+test('every page using the default social image describes it once in each tag', () => {
+  const contents = (html, name) => [...html.matchAll(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`, 'g'))].map((m) => m[1]);
+  const text = 'HexGuard Security: Hardware, Firmware, Product Security. An orange hexagonal H mark beside the company name on a dark background.';
+  const own = ['/research/exoseeker/', '/research/orbit/'].map((route) => join(DIST, route, 'index.html'));
+  for (const file of allHtmlFiles()) {
+    const html = readFileSync(file, 'utf8');
+    const isDefault = !own.includes(file);
+    assert.equal(contents(html, 'og:image')[0] === 'https://hexguard.net/og.png', isDefault, file);
+    for (const name of ['og:image:alt', 'twitter:image:alt']) {
+      const found = contents(html, name);
+      assert.equal(found.length, 1, `${file} ${name}`);
+      assert.equal(found[0] === text, isDefault, `${file} ${name}`);
+    }
+  }
+});
+
+test('a page with its own social image never inherits the default description', () => {
+  assert.equal(socialPreview().alt, DEFAULT_SOCIAL_IMAGE.alt);
+  assert.deepEqual(socialPreview('/images/own.png'), { src: '/images/own.png', alt: undefined });
+  assert.deepEqual(socialPreview('/images/own.png', 'Its own text'), { src: '/images/own.png', alt: 'Its own text' });
 });
