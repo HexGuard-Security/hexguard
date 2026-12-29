@@ -32,6 +32,15 @@ test('HWDOJO block says the CHH exam is separate from the Paths', () => {
   assert.doesNotMatch(home(), /counts towards CHH/);
 });
 
+test('HWDOJO block says how Paths, Lessons, Labs and Checkpoints fit together', () => {
+  const html = home();
+  const point = html.match(/<h3[^>]*>Paths<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
+  const sentence = 'Paths combine Lessons with hands-on Labs, and many Lessons include a Checkpoint to test what you learned.';
+  assert.ok(point.endsWith(sentence));
+  assert.equal(html.split(sentence).length - 1, 1);
+  assert.doesNotMatch(html, /Each Path ends in checkpoints/i);
+});
+
 test('home features SHURIKEN with its progress', () => {
   const html = home();
   assert.ok(html.includes('SHURIKEN Mk.I'));
