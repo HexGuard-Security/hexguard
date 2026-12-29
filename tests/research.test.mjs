@@ -32,6 +32,23 @@ test('each drawing-board card links to the tools section on hwdojo', () => {
   }
 });
 
+test('the drawing-board tools are described as proposals, without unsupported details', () => {
+  const section = page().match(/<section[^>]*\sid="drawing-board"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const cards = [...section.matchAll(/<article class="tool"[\s\S]*?<\/article>/g)].map((m) => m[0]);
+  for (const name of ['Fault-injection glitcher', 'Dojo Probe']) {
+    const card = cards.find((c) => c.match(/<h3[^>]*>([^<]*)</)?.[1] === name) ?? '';
+    assert.match(card, /<p class="tagline"[^>]*>[^<]*\b(proposed|concept)\b/i, name);
+    assert.match(card, /data-status="On the drawing board"/, name);
+    assert.doesNotMatch(card, /\d\s*V\b|Wi-?Fi|no screen/i, name);
+  }
+  assert.equal(section.match(/The designs and specifications may change\./g)?.length, 1);
+});
+
+test('the research introduction and description call the probe and glitcher concepts', () => {
+  assert.match(page(), /<p class="lede"[^>]*>[^<]*a probe and a glitcher are early concepts\./);
+  assert.match(page(), /<meta name="description" content="[^"]*concepts for a fault-injection glitcher and the Dojo Probe/);
+});
+
 // The page does not show this link today, so check the data.
 test('the practice targets entry points to the targets section on hwdojo', () => {
   assert.equal(TOOLS.find((t) => t.name === 'Practice targets')?.href, 'https://hwdojo.com/arsenal#targets');

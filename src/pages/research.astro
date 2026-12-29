@@ -11,12 +11,12 @@ const targetsTool = TOOLS.find((t) => t.name === 'Practice targets')!;
 const done = SHURIKEN.steps.filter(([, d]) => d).length;
 const ext = { target: '_blank', rel: 'noopener' };
 ---
-<Base title="Research" description="HexGuard designs open hardware for learning and research: SHURIKEN Mk.I, a fault-injection glitcher, the Dojo Probe and planned physical versions of HWDOJO’s virtual practice boards, alongside Farsight, Magnetite, ExoSeeker and Orbit.">
+<Base title="Research" description="HexGuard designs open hardware for learning and research: SHURIKEN Mk.I, concepts for a fault-injection glitcher and the Dojo Probe, and planned physical versions of HWDOJO’s virtual practice boards, alongside Farsight, Magnetite, ExoSeeker and Orbit.">
   <section class="intro has-art wrap">
     <div>
     <p class="hg-label">01 — Research</p>
     <h1 class="hg-display">Open tools for hardware security research</h1>
-    <p class="lede">We design hardware for the HWDOJO bench: a radio multi-tool, a probe, and a glitcher. Physical versions of the virtual practice boards are still in planning. We also publish open-source software and guides.</p>
+    <p class="lede">We design hardware for the HWDOJO bench. A radio multi-tool is in development; a probe and a glitcher are early concepts. Physical versions of the virtual practice boards are still in planning. We also publish open-source software and guides.</p>
     <nav class="jump" aria-label="On this page">
       <a href="#shuriken">SHURIKEN Mk.I</a>
       <a href="#drawing-board">On the drawing board</a>
@@ -114,8 +114,9 @@ const ext = { target: '_blank', rel: 'noopener' };
   <section class="section wrap" id="drawing-board" aria-labelledby="db-heading">
     <div class="section-head">
       <h2 class="hg-display" id="db-heading">On the drawing board</h2>
-      <p class="hg-label">03 — Next for the bench</p>
+      <p class="hg-label">03 — Early concepts for the bench</p>
     </div>
+    <p class="lede-sm">The designs and specifications may change.</p>
     <div class="tools">
       {drawingBoard.map((tool, index) => <ToolCard tool={tool} index={index} />)}
     </div>
