@@ -147,23 +147,29 @@ test('Orbit explains overlap, cloud coverage, scene selection and local access',
   assert.doesNotMatch(html, /seedon198\.github\.io|Aral Sea/i);
 });
 
-test('ExoSeeker and Magnetite have their own social previews and other pages keep theirs', () => {
+test('Research and project pages have their own social previews and other pages keep the default', () => {
   const meta = (route, name) => readPage(route).match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
   const previews = {
+    '/research/': '/images/research/research-social.png',
+    '/research/farsight/': '/images/research/farsight-social.png',
     '/research/exoseeker/': '/images/research/exoseeker-social.png',
     '/research/magnetite/': '/images/research/magnetite-social.png',
     '/research/orbit/': '/images/research/orbit-social.png',
     '/': '/og.png',
+    '/research/dronesec-resources/': '/og.png',
+    '/research/hardware-hacking-starter-pack/': '/og.png',
   };
   for (const [route, image] of Object.entries(previews)) {
     for (const name of ['og:image', 'twitter:image']) assert.equal(meta(route, name), `https://hexguard.net${image}`, `${route} ${name}`);
   }
-  for (const route of ['/research/exoseeker/', '/research/magnetite/']) {
+  for (const route of ['/research/', '/research/farsight/', '/research/exoseeker/', '/research/magnetite/']) {
     const png = readFileSync(join(DIST, previews[route]));
     assert.equal(png.toString('latin1', 1, 4), 'PNG', route);
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 640], route); // width and height in the PNG header
   }
   const descriptions = {
+    '/research/': /^SHURIKEN Mk\.I.*3D render.*whole board.*in development and not yet tested on real hardware/,
+    '/research/farsight/': /^Farsight: open-source recon and threat-intelligence framework in Python\..*recoloured screenshot.*example\.com/,
     '/research/exoseeker/': /^ExoSeeker.*planet crossing its star/,
     '/research/magnetite/': /^Magnetite.*capability-based x86-64 microkernel in Rust, hardened by construction.*Fe₃O₄/,
     '/research/orbit/': /^Orbit.*satellite.*Earth/,
@@ -178,7 +184,7 @@ test('ExoSeeker and Magnetite have their own social previews and other pages kee
 test('every page using the default social image describes it once in each tag', () => {
   const contents = (html, name) => [...html.matchAll(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`, 'g'))].map((m) => m[1]);
   const text = 'HexGuard Security: Hardware, Firmware, Product Security. An orange hexagonal H mark beside the company name on a dark background.';
-  const own = ['/research/exoseeker/', '/research/magnetite/', '/research/orbit/'].map((route) => join(DIST, route, 'index.html'));
+  const own = ['/research/', '/research/farsight/', '/research/exoseeker/', '/research/magnetite/', '/research/orbit/'].map((route) => join(DIST, route, 'index.html'));
   for (const file of allHtmlFiles()) {
     const html = readFileSync(file, 'utf8');
     const isDefault = !own.includes(file);
