@@ -165,6 +165,16 @@ test('ExoSeeker is reachable from Astronomy and explains its validation scope', 
   assert.match(html, /No new planet is claimed/);
 });
 
+test('the Astronomy summary describes the recovery test, not a planet-versus-binary test', () => {
+  const section = page().match(/<section[^>]*\sid="astronomy"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const summary = section.match(/<p class="tagline"[^>]*>([^<]*)</)?.[1] ?? '';
+  assert.match(summary, /added 640 simulated planet signals to real observations of two stars/);
+  assert.match(summary, /how many the search recovered after masking .* and after subtracting/);
+  assert.doesNotMatch(section, /tell them apart|distinguish|classif|discover|confirm/i);
+  // The summary's number and stars come from the project page.
+  assert.match(readPage('/research/exoseeker/'), /<strong[^>]*>640 simulated transits<\/strong> to real observations of WASP-18 and WASP-4\./);
+});
+
 test('ExoSeeker includes the transit controls, full-size observations and trial denominators', () => {
   const html = readPage('/research/exoseeker/');
   assert.equal(html.match(/type="radio"/g)?.length, 3);
