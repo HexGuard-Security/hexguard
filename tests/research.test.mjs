@@ -69,7 +69,7 @@ test('research title', () => {
   assert.match(page(), /<title>Research \| HexGuard Security<\/title>/);
 });
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIST } from './helpers.mjs';
 
@@ -93,6 +93,17 @@ test('SHURIKEN pictures are visibly labelled as renders, and the layout as a lay
   assert.equal(captionOf('shuriken-mk1-back-960.webp'), 'Back · 3D render');
   assert.equal(captionOf('shuriken-mk1-layout-960.webp'), 'PCB layout');
   assert.match(main(), /<span class="render-note"[^>]*>A render is made from the design file and is not a photograph of a working board\.<\/span>/);
+});
+
+test('the SHURIKEN gallery shows each picture in full, at its natural proportions', () => {
+  const gallery = main().match(/<ul class="gallery"[\s\S]*?<\/ul>/)?.[0] ?? '';
+  const sizes = [...gallery.matchAll(/<img\b[^>]*\swidth="(\d+)" height="(\d+)"/g)].map((m) => `${m[1]}x${m[2]}`);
+  assert.deepEqual(sizes, ['960x1703', '960x1693', '960x1666']);
+  const source = readFileSync(new URL('../src/pages/research.astro', import.meta.url), 'utf8');
+  const rules = [...source.matchAll(/\.gallery img \{([^}]*)\}/g)].map((m) => m[1]);
+  assert.equal(rules.length, 1);
+  assert.match(rules[0], /(^|\s)height: auto;/);
+  assert.doesNotMatch(rules[0], /aspect-ratio|object-fit|max-height|overflow/);
 });
 
 test('the Sub-GHz screen is a preview with sample data in its caption and alt text', () => {
