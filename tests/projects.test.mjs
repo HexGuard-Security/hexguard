@@ -147,20 +147,27 @@ test('Orbit explains overlap, cloud coverage, scene selection and local access',
   assert.doesNotMatch(html, /seedon198\.github\.io|Aral Sea/i);
 });
 
-test('ExoSeeker has its own social preview and other pages keep theirs', () => {
+test('ExoSeeker and Magnetite have their own social previews and other pages keep theirs', () => {
   const meta = (route, name) => readPage(route).match(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`))?.[1];
   const previews = {
     '/research/exoseeker/': '/images/research/exoseeker-social.png',
+    '/research/magnetite/': '/images/research/magnetite-social.png',
     '/research/orbit/': '/images/research/orbit-social.png',
     '/': '/og.png',
   };
   for (const [route, image] of Object.entries(previews)) {
     for (const name of ['og:image', 'twitter:image']) assert.equal(meta(route, name), `https://hexguard.net${image}`, `${route} ${name}`);
   }
-  const png = readFileSync(join(DIST, previews['/research/exoseeker/']));
-  assert.equal(png.toString('latin1', 1, 4), 'PNG');
-  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 640]); // width and height in the PNG header
-  const descriptions = { '/research/exoseeker/': /^ExoSeeker.*planet crossing its star/, '/research/orbit/': /^Orbit.*satellite.*Earth/ };
+  for (const route of ['/research/exoseeker/', '/research/magnetite/']) {
+    const png = readFileSync(join(DIST, previews[route]));
+    assert.equal(png.toString('latin1', 1, 4), 'PNG', route);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 640], route); // width and height in the PNG header
+  }
+  const descriptions = {
+    '/research/exoseeker/': /^ExoSeeker.*planet crossing its star/,
+    '/research/magnetite/': /^Magnetite.*capability-based x86-64 microkernel in Rust, hardened by construction.*Fe₃O₄/,
+    '/research/orbit/': /^Orbit.*satellite.*Earth/,
+  };
   for (const [route, pattern] of Object.entries(descriptions)) {
     const alt = meta(route, 'og:image:alt');
     assert.match(alt ?? '', pattern, `${route} og:image:alt`);
@@ -171,7 +178,7 @@ test('ExoSeeker has its own social preview and other pages keep theirs', () => {
 test('every page using the default social image describes it once in each tag', () => {
   const contents = (html, name) => [...html.matchAll(new RegExp(`<meta (?:property|name)="${name}" content="([^"]*)"`, 'g'))].map((m) => m[1]);
   const text = 'HexGuard Security: Hardware, Firmware, Product Security. An orange hexagonal H mark beside the company name on a dark background.';
-  const own = ['/research/exoseeker/', '/research/orbit/'].map((route) => join(DIST, route, 'index.html'));
+  const own = ['/research/exoseeker/', '/research/magnetite/', '/research/orbit/'].map((route) => join(DIST, route, 'index.html'));
   for (const file of allHtmlFiles()) {
     const html = readFileSync(file, 'utf8');
     const isDefault = !own.includes(file);
